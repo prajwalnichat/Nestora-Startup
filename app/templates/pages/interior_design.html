@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" style="padding:56px 0 64px;">
+  <img src="/static/images/modular-kitchen.png" alt="Luxury Interior Design" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <span class="hero-pill">45-Day Turnkey Delivery &bull; 10-Year Structural Hardware Warranty</span>
+    <h1 style="max-width:740px;">Bespoke Home Interiors, Visualized in 2D &amp; 3D Before Execution</h1>
+    <p class="hero-subtitle">Full home interiors, modular kitchens, false ceilings, space planning, and transparent budget estimates tailored to your floor plan.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="#interior-quote" class="btn btn-primary btn-lg">Schedule Design Consultation</a>
+      <a href="#budget-estimator" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.35);">Try Budget Estimator</a>
+    </div>
+  </div>
+</section>
+
+<!-- Interior Capabilities -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Comprehensive Design Scope</span>
+        <h2 class="section-title">End-to-End Interior Design Services</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      {% for title, desc in [
+        ('Full Home Interior Design', 'Cohesive concept-to-handover execution for 1–4 BHK apartments and villas.'),
+        ('Living Room Design', 'Statement TV walls, fluted paneling, seating ergonomics, and warm lighting.'),
+        ('Bedroom Design', 'Floor-to-ceiling wardrobes, upholstered headboards, and acoustic curtains.'),
+        ('Modular Kitchen', 'Marine-ply carcasses, soft-close hardware, quartz tops & tall pantry units.'),
+        ('Bathroom Design', 'Vanity storage, anti-skid tiling, glass partitions & moisture-safe finishes.'),
+        ('False Ceiling & Lighting', 'Gypsum cove lighting, recessed spots, and layered ambient fixtures.'),
+        ('Furniture & Space Planning', 'Custom-fit storage maximizing natural circulation and daylight.'),
+        ('2D & 3D Design Visualization', 'Accurate CAD floor plans paired with photorealistic 3D renders prior to build.')
+      ] %}
+      <div class="card card-hover">
+        <div class="card-body">
+          <h3 style="font-size:16.5px; margin-bottom:8px;">{{ title }}</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Before & After Slider -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="grid-2" style="align-items:center; gap:36px;">
+      <div>
+        <span class="eyebrow">Transformation Showcase</span>
+        <h2 class="section-title">Before &amp; After Project Gallery</h2>
+        <p style="color:var(--text-muted); margin-bottom:18px;">
+          Drag the slider across our Indiranagar residence renovation to inspect how bare builder-grade shells transform into timeless, functional living spaces.
+        </p>
+        <ul style="padding-left:18px; color:var(--text-muted); font-size:14px; display:grid; gap:8px;">
+          <li><strong>Timeline:</strong> 38 days from 3D sign-off to deep-cleaned handover</li>
+          <li><strong>Scope:</strong> Fluted teak paneling, gypsum false ceiling, herringbone flooring &amp; bespoke furniture</li>
+          <li><strong>Pre-Check:</strong> Passed Nestora thermal moisture audit prior to wood paneling</li>
+        </ul>
+      </div>
+
+      <div class="ba-container" data-ba-slider>
+        <img src="/static/images/interior-before.png" alt="Before Interior Renovation" />
+        <div class="ba-after-wrap">
+          <img src="/static/images/interior-after.png" alt="After Interior Renovation" />
+        </div>
+        <span class="ba-label left">BEFORE</span>
+        <span class="ba-label right">AFTER (Drag)</span>
+        <input type="range" min="5" max="95" value="52" class="ba-range" aria-label="Compare before and after interior" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2D & 3D Visualization Interactive Showcase -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Design Precision</span>
+        <h2 class="section-title">2D Space Planning &amp; 3D Render Visualization</h2>
+      </div>
+      <div class="pill-tabs">
+        <button type="button" class="pill-tab active" data-viz-btn="3d">3D Photorealistic View</button>
+        <button type="button" class="pill-tab" data-viz-btn="2d">2D Architectural Layout</button>
+      </div>
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+      <div data-viz-pane="3d" style="display:block;">
+        <div class="grid-2" style="gap:0;">
+          <img src="/static/images/interior-after.png" alt="3D Living Visualization" style="width:100%; height:360px; object-fit:cover;" />
+          <img src="/static/images/modular-kitchen.png" alt="3D Kitchen Visualization" style="width:100%; height:360px; object-fit:cover;" />
+        </div>
+      </div>
+      <div data-viz-pane="2d" style="display:none; padding:28px; background:#F8FAFC;">
+        <div style="max-width:780px; margin:0 auto; text-align:center;">
+          <svg viewBox="0 0 700 320" style="width:100%; border:1px solid #CBD5E1; border-radius:12px; background:#fff;">
+            <rect x="20" y="20" width="660" height="280" fill="#F8FAFC" stroke="#0F2544" stroke-width="4" />
+            <rect x="20" y="20" width="260" height="170" fill="#F0FDFA" stroke="#0F2544" stroke-width="2" />
+            <text x="150" y="105" text-anchor="middle" fill="#0F2544" font-size="14" font-weight="bold">Living &amp; Dining (18' x 12')</text>
+            <rect x="280" y="20" width="200" height="130" fill="#EFF6FF" stroke="#0F2544" stroke-width="2" />
+            <text x="380" y="88" text-anchor="middle" fill="#0F2544" font-size="13" font-weight="bold">Modular Kitchen (11' x 9')</text>
+            <rect x="480" y="20" width="200" height="170" fill="#FEFCE8" stroke="#0F2544" stroke-width="2" />
+            <text x="580" y="105" text-anchor="middle" fill="#0F2544" font-size="13" font-weight="bold">Master Bedroom (14' x 12')</text>
+            <rect x="20" y="190" width="320" height="110" fill="#F1F5F9" stroke="#0F2544" stroke-width="2" />
+            <text x="180" y="248" text-anchor="middle" fill="#0F2544" font-size="13" font-weight="bold">Guest Bedroom + Study (13' x 10')</text>
+            <rect x="340" y="150" width="140" height="150" fill="#ECFEFF" stroke="#0D9488" stroke-width="2" />
+            <text x="410" y="230" text-anchor="middle" fill="#0D9488" font-size="12" font-weight="bold">Bath &amp; Utility</text>
+            <rect x="480" y="190" width="200" height="110" fill="#ECFDF5" stroke="#0F2544" stroke-width="2" />
+            <text x="580" y="248" text-anchor="middle" fill="#0F2544" font-size="13" font-weight="bold">Balcony Deck (14' x 6')</text>
+          </svg>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:10px;">Dimensioned 2D space plan showing circulation clearances, electrical point mapping, and modular unit footprints.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Budget Estimator + Consultation Form -->
+<section class="section section-alt" id="budget-estimator">
+  <div class="container">
+    <div class="grid-2" style="gap:32px; align-items:start;">
+      <!-- Interactive Estimator -->
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <span class="eyebrow">Instant Estimate</span>
+          <h2 style="font-size:24px; margin-bottom:10px;">Interior Design Budget Estimator</h2>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:18px;">Select your apartment size, material finish tier, and rooms to estimate your turnkey budget.</p>
+
+          <form id="interiorEstimator" style="display:grid; gap:14px;">
+            <div>
+              <label class="field-label">Home Configuration</label>
+              <select id="estBhk" class="input">
+                <option value="0.75">1 BHK Apartment</option>
+                <option value="1" selected>2 BHK Apartment</option>
+                <option value="1.35">3 BHK Apartment</option>
+                <option value="1.8">4 BHK / Villa</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Material &amp; Finish Tier</label>
+              <select id="estTier" class="input">
+                <option value="320000">Essential (Laminate, BWR Ply)</option>
+                <option value="480000" selected>Premium (Acrylic/PU, HDHMR, Hettich)</option>
+                <option value="740000">Luxury (Veneer, Fluted Glass, Quartz, Blum)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Select Scope Areas</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13.5px;">
+                <label><input type="checkbox" class="est-scope" value="0.35" checked /> Modular Kitchen</label>
+                <label><input type="checkbox" class="est-scope" value="0.25" checked /> Living &amp; TV Unit</label>
+                <label><input type="checkbox" class="est-scope" value="0.25" checked /> Wardrobes &amp; Beds</label>
+                <label><input type="checkbox" class="est-scope" value="0.15" /> False Ceiling &amp; Lights</label>
+                <label><input type="checkbox" class="est-scope" value="0.12" /> Bathroom Vanities</label>
+                <label><input type="checkbox" class="est-scope" value="0.10" /> Loose Furniture</label>
+              </div>
+            </div>
+          </form>
+
+          <div style="margin-top:20px; padding:18px; border-radius:12px; background:var(--navy); color:#fff;">
+            <div style="font-size:12px; color:#5EEAD4; font-weight:700; text-transform:uppercase;">Estimated Turnkey Budget</div>
+            <div id="estimatorOutput" style="font-size:26px; font-weight:800; margin-top:4px;">₹3,67,200 – ₹4,56,960</div>
+            <div style="font-size:12px; color:#CBD5E1; margin-top:4px;">Includes 2D/3D design, factory manufacturing, and installation.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consultation Booking -->
+      <div class="card" id="interior-quote">
+        <div class="card-body" style="padding:28px;">
+          <span class="eyebrow">Free 3D Consultation</span>
+          <h2 style="font-size:24px; margin-bottom:10px;">Book Interior Design Consultation</h2>
+          <form action="/api/bookings" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="category" value="Interior Design" />
+            <input type="hidden" name="redirect_to" value="/interior-design" />
+            <input type="hidden" name="estimated_budget" id="estimatedBudgetInput" value="₹3,67,200 – ₹4,56,960" />
+
+            <div>
+              <label class="field-label">Design Service Needed</label>
+              <select name="service_type" class="input">
+                <option>Full Home Interior Design</option>
+                <option>Modular Kitchen &amp; Storage</option>
+                <option>Living Room &amp; False Ceiling</option>
+                <option>Bedroom &amp; Wardrobe Design</option>
+                <option>Bathroom Renovation</option>
+                <option>2D/3D Space Planning Consultation</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Your Name</label>
+                <input name="customer_name" required value="{{ user.name if user else '' }}" class="input" placeholder="Full name" />
+              </div>
+              <div>
+                <label class="field-label">Phone</label>
+                <input name="customer_phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Email</label>
+                <input name="customer_email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">City</label>
+                <select name="city" class="input">
+                  <option>Bengaluru</option>
+                  <option>Mumbai</option>
+                  <option>Pune</option>
+                  <option>Hyderabad</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">BHK</label>
+                <select name="bhk" class="input">
+                  <option>1 BHK</option>
+                  <option selected>2 BHK</option>
+                  <option>3 BHK</option>
+                  <option>4+ BHK / Villa</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Preferred Date</label>
+                <input name="preferred_date" type="date" class="input" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Property Address / Project Name</label>
+              <input name="property_address" required class="input" placeholder="Society name, locality..." />
+            </div>
+            <div>
+              <label class="field-label">Style Preferences / Notes</label>
+              <textarea name="notes" rows="2" class="input" placeholder="Minimalist, contemporary, wood accents, handover date..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Schedule Design Consultation</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+<article class="prop-card">
+  <div class="prop-media">
+    <a href="/properties/{{ prop.id }}">
+      <img src="{{ prop.images[0] if prop.images else '/static/images/property-2bhk.png' }}" alt="{{ prop.title }}" loading="lazy" />
+    </a>
+    <div class="prop-badges">
+      <span class="badge badge-navy">{{ prop.property_type }}</span>
+      {% if prop.is_featured %}
+        <span class="badge badge-teal">Verified</span>
+      {% endif %}
+    </div>
+    <button
+      type="button"
+      class="fav-btn {% if prop.id in fav_ids %}active{% endif %}"
+      data-fav-toggle="{{ prop.id }}"
+      aria-label="Save property to favourites"
+      aria-pressed="{{ 'true' if prop.id in fav_ids else 'false' }}"
+    >
+      {{ '♥' if prop.id in fav_ids else '♡' }}
+    </button>
+  </div>
+  <div class="prop-body">
+    <div class="prop-price-row">
+      <div class="prop-rent">₹{{ "{:,}".format(prop.monthly_rent) }} <small>/mo</small></div>
+      <div class="prop-deposit">Deposit: ₹{{ "{:,}".format(prop.security_deposit) }}</div>
+    </div>
+    <h3 class="prop-title"><a href="/properties/{{ prop.id }}">{{ prop.title }}</a></h3>
+    <div class="prop-loc">&#128205; {{ prop.locality }}, {{ prop.city }}</div>
+    <div class="prop-specs">
+      <span>{{ prop.bhk }} BHK</span>
+      <span>&bull;</span>
+      <span>{{ prop.area_sqft }} sq.ft</span>
+      <span>&bull;</span>
+      <span>{{ prop.furnishing }}</span>
+    </div>
+    <div class="prop-footer">
+      <a href="/properties/{{ prop.id }}" class="btn btn-navy btn-sm" style="flex:1;">View &amp; Schedule Visit</a>
+      <a href="/properties/{{ prop.id }}#enquiry-form" class="btn btn-outline btn-sm">Enquire</a>
+    </div>
+  </div>
+</article>

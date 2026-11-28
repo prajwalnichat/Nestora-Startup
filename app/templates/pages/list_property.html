@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:42px 0;">
+  <div class="container">
+    <span class="eyebrow" style="color:#5EEAD4;">Zero Brokerage For Owners</span>
+    <h1 style="color:#fff; font-size:32px; margin-bottom:8px;">List Your Property for Rent</h1>
+    <p style="color:#CBD5E1; max-width:680px; margin:0;">Upload photos, set monthly rent &amp; deposit, and reach verified tenants. Pair your listing with a Nestora Property Health Certificate to rent 2x faster.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:940px;">
+    <div class="card">
+      <div class="card-body" style="padding:32px;">
+        <form action="/api/properties" method="post" enctype="multipart/form-data" style="display:grid; gap:18px;">
+          {% if not user %}
+          <div style="background:var(--teal-soft); border:1px solid var(--teal-tint); border-radius:12px; padding:16px;">
+            <strong style="color:var(--navy);">Owner Contact Details</strong> (or <a href="/login?next=/list-property" style="color:var(--teal); text-decoration:underline;">Sign In</a> to your existing owner account)
+            <div class="grid-3" style="gap:12px; margin-top:10px;">
+              <div>
+                <label class="field-label">Your Name</label>
+                <input name="owner_name" required class="input" placeholder="Owner full name" />
+              </div>
+              <div>
+                <label class="field-label">Email</label>
+                <input name="owner_email" type="email" required class="input" placeholder="owner@example.com" />
+              </div>
+              <div>
+                <label class="field-label">Phone Number</label>
+                <input name="owner_phone" required class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div>
+            <label class="field-label">Property Listing Title</label>
+            <input name="title" required class="input" placeholder="e.g. Sunlit 2 BHK Apartment near Indiranagar Metro" />
+          </div>
+
+          <div class="grid-3" style="gap:14px;">
+            <div>
+              <label class="field-label">City</label>
+              <select name="city" class="input">
+                <option>Bengaluru</option>
+                <option>Mumbai</option>
+                <option>Pune</option>
+                <option>Hyderabad</option>
+                <option>Delhi NCR</option>
+                <option>Chennai</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Locality / Neighborhood</label>
+              <input name="locality" required class="input" placeholder="e.g. HSR Layout Sector 2" />
+            </div>
+            <div>
+              <label class="field-label">Property Type</label>
+              <select name="property_type" class="input">
+                <option>Apartment</option>
+                <option>Villa</option>
+                <option>Studio</option>
+                <option>Penthouse</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Full Street Address</label>
+            <input name="address" required class="input" placeholder="Building name, street, landmark..." />
+          </div>
+
+          <div class="grid-4" style="gap:14px;">
+            <div>
+              <label class="field-label">BHK</label>
+              <select name="bhk" class="input">
+                <option value="1">1 BHK</option>
+                <option value="2" selected>2 BHK</option>
+                <option value="3">3 BHK</option>
+                <option value="4">4 BHK</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Furnishing</label>
+              <select name="furnishing" class="input">
+                <option>Furnished</option>
+                <option selected>Semi-Furnished</option>
+                <option>Unfurnished</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Monthly Rent (₹)</label>
+              <input name="monthly_rent" type="number" required min="5000" class="input" placeholder="42000" />
+            </div>
+            <div>
+              <label class="field-label">Security Deposit (₹)</label>
+              <input name="security_deposit" type="number" required min="0" class="input" placeholder="150000" />
+            </div>
+          </div>
+
+          <div class="grid-4" style="gap:14px;">
+            <div>
+              <label class="field-label">Area (sq.ft)</label>
+              <input name="area_sqft" type="number" value="1200" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Maintenance (₹/mo)</label>
+              <input name="maintenance_charge" type="number" value="2500" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Floor Info</label>
+              <input name="floor_info" value="4th of 10 Floors" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Facing</label>
+              <select name="facing" class="input">
+                <option>East</option>
+                <option>North</option>
+                <option>North-East</option>
+                <option>West</option>
+                <option>South</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:14px;">
+            <div>
+              <label class="field-label">Available From</label>
+              <input name="available_from" value="Immediate" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Preferred Tenants</label>
+              <input name="preferred_tenants" value="Family / Working Professionals" class="input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Amenities</label>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:13.5px; padding:12px; border:1px solid var(--border); border-radius:10px;">
+              {% for am in ['Covered Parking', '24x7 Security', 'Lift', 'Power Backup', 'Modular Kitchen', 'Gym & Pool', 'Balcony', 'CCTV', 'Pet Friendly'] %}
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" name="amenities" value="{{ am }}" /> {{ am }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Property Description</label>
+            <textarea name="description" rows="4" required class="input" placeholder="Highlight natural light, metro proximity, recent painting or waterproofing, and society rules..."></textarea>
+          </div>
+
+          <div class="grid-2" style="gap:14px;">
+            <div>
+              <label class="field-label">Upload Property Photos (PNG / JPG)</label>
+              <input name="photos" type="file" multiple accept="image/*" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Optional Video Tour Embed URL</label>
+              <input name="video_url" class="input" placeholder="https://www.youtube.com/embed/..." />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Submit Property Listing</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

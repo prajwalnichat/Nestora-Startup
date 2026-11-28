@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:26px 0;">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <span class="eyebrow" style="color:#5EEAD4;">Operations &amp; Analytics Center</span>
+      <h1 style="color:#fff; font-size:26px; margin:0;">Admin Control Panel</h1>
+    </div>
+    <span class="badge badge-teal" style="padding:7px 14px;">{{ pending_props_count }} Pending Property Approvals</span>
+  </div>
+</section>
+
+<div class="container dash-shell">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <strong style="display:block; color:var(--navy);">{{ user.name }}</strong>
+      <small style="color:var(--text-light);">Platform Administrator</small>
+    </div>
+    <button class="dash-tab-btn active" data-dash-tab="analytics">Website Analytics <span>&#128200;</span></button>
+    <button class="dash-tab-btn" data-dash-tab="properties">Approve &amp; Manage Listings <span>{{ properties|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="bookings">Service Bookings &amp; Pros <span>{{ bookings|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="upload-report">Upload Health Report <span>+</span></button>
+    <button class="dash-tab-btn" data-dash-tab="enquiries">Rental Enquiries <span>{{ enquiries|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="users">Customers &amp; Owners <span>{{ users|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="leads">Contact Leads <span>{{ leads|length }}</span></button>
+  </aside>
+
+  <div>
+    <!-- Analytics -->
+    <div class="dash-panel active" data-dash-panel="analytics">
+      <div class="grid-4" style="margin-bottom:22px;">
+        <div class="kpi-card"><span>Total Properties</span><strong>{{ properties|length }}</strong></div>
+        <div class="kpi-card"><span>Registered Owners</span><strong>{{ owners|length }}</strong></div>
+        <div class="kpi-card"><span>Customers</span><strong>{{ customers|length }}</strong></div>
+        <div class="kpi-card"><span>Service Bookings</span><strong>{{ bookings|length }}</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-body">
+            <h3>Service Demand Breakdown</h3>
+            {% for cat, cnt in category_counts.items() %}
+              <div style="margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;">
+                  <span>{{ cat }}</span>
+                  <span>{{ cnt }} bookings</span>
+                </div>
+                <div style="height:10px; background:var(--surface-alt); border-radius:999px; overflow:hidden;">
+                  <div style="height:100%; width:{{ [cnt * 25, 100]|min }}%; background:var(--teal);"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h3>Published Health Reports</h3>
+            {% for r in reports %}
+              <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <strong>{{ r.report_code }}</strong> — {{ r.property_title }}
+                  <div style="font-size:12.5px; color:var(--text-light);">Score {{ r.condition_score }}/100 &bull; {{ r.overall_risk }} Risk</div>
+                </div>
+                <a href="/reports/{{ r.id }}/pdf" class="btn btn-outline btn-sm">PDF</a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approve & Manage Listings -->
+    <div class="dash-panel" data-dash-panel="properties">
+      <h2 style="margin-bottom:14px;">Approve &amp; Manage Property Listings</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Property</th><th>Owner</th><th>Rent</th><th>Status</th><th>Moderation</th></tr></thead>
+          <tbody>
+            {% for p in properties %}
+            <tr>
+              <td><a href="/properties/{{ p.id }}" style="font-weight:700; color:var(--navy);">{{ p.title }}</a><br><small>{{ p.locality }}, {{ p.city }}</small></td>
+              <td>{{ p.owner_name }}</td>
+              <td>₹{{ "{:,}".format(p.monthly_rent) }}/mo</td>
+              <td><span class="badge {% if p.status=='approved' %}badge-success{% elif p.status=='pending' %}badge-warn{% else %}badge-danger{% endif %}">{{ p.status|title }}</span></td>
+              <td>
+                <form action="/admin/properties/{{ p.id }}/status" method="post" style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <select name="status" class="input" style="padding:5px 8px; font-size:12px; width:auto;">
+                    <option value="approved" {% if p.status=='approved' %}selected{% endif %}>Approve</option>
+                    <option value="pending" {% if p.status=='pending' %}selected{% endif %}>Pending</option>
+                    <option value="rented" {% if p.status=='rented' %}selected{% endif %}>Rented</option>
+                    <option value="rejected" {% if p.status=='rejected' %}selected{% endif %}>Reject</option>
+                  </select>
+                  <select name="is_featured" class="input" style="padding:5px 8px; font-size:12px; width:auto;">
+                    <option value="1" {% if p.is_featured %}selected{% endif %}>Featured</option>
+                    <option value="0" {% if not p.is_featured %}selected{% endif %}>Standard</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Service Bookings & Assign Professionals -->
+    <div class="dash-panel" data-dash-panel="bookings">
+      <h2 style="margin-bottom:14px;">Manage Service Bookings, Interiors &amp; Waterproofing</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Customer</th><th>Category &amp; Service</th><th>Assign Pro &amp; Status</th></tr></thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><strong>{{ b.customer_name }}</strong><br><small>{{ b.customer_phone }} &bull; {{ b.city }}</small></td>
+              <td>
+                <span class="badge badge-soft">{{ b.category }}</span><br>
+                <strong>{{ b.service_type }}</strong><br>
+                <small style="color:var(--text-light);">{{ b.property_address }}</small>
+              </td>
+              <td>
+                <form action="/admin/bookings/{{ b.id }}/update" method="post" style="display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center;">
+                  <input name="assigned_pro" value="{{ b.assigned_pro }}" class="input" style="padding:6px 9px; font-size:12px;" placeholder="Assign engineer/studio" />
+                  <select name="status" class="input" style="padding:6px 8px; font-size:12px;">
+                    {% for st in ['Pending', 'Confirmed', 'Professional Assigned', 'In Progress', 'Completed', 'Cancelled'] %}
+                      <option {% if b.status==st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <select name="payment_status" class="input" style="padding:6px 8px; font-size:12px;">
+                    {% for ps in ['Pending', 'Quoted', 'Paid'] %}
+                      <option {% if b.payment_status==ps %}selected{% endif %}>{{ ps }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-navy btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Upload Property Health Report -->
+    <div class="dash-panel" data-dash-panel="upload-report">
+      <div class="card">
+        <div class="card-body">
+          <h2 style="margin-bottom:14px;">Upload &amp; Publish Property Health Report (Auto-Generates PDF)</h2>
+          <form action="/admin/reports/create" method="post" enctype="multipart/form-data" style="display:grid; gap:12px;">
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label class="field-label">Link Property (Optional)</label>
+                <select name="property_id" class="input">
+                  <option value="">Standalone Inspection</option>
+                  {% for p in properties %}
+                    <option value="{{ p.id }}">{{ p.title }} ({{ p.city }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div><label class="field-label">Property Title</label><input name="property_title" required class="input" placeholder="e.g. Emerald Bay 3 BHK" /></div>
+            </div>
+            <div class="grid-3" style="gap:12px;">
+              <div><label class="field-label">Address</label><input name="property_address" required class="input" placeholder="Flat, Locality, City" /></div>
+              <div><label class="field-label">Inspector Name</label><input name="inspector_name" required value="Er. Karthik Rao (Level-II Thermographer)" class="input" /></div>
+              <div><label class="field-label">Condition Score (0–100)</label><input name="condition_score" type="number" min="0" max="100" value="82" required class="input" /></div>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label class="field-label">Overall Risk Classification</label>
+                <select name="overall_risk" class="input"><option>Low</option><option selected>Medium</option><option>High</option></select>
+              </div>
+              <div><label class="field-label">Estimated Repair Cost (₹)</label><input name="estimated_cost" type="number" value="14500" class="input" /></div>
+            </div>
+            <div><label class="field-label">Executive Summary</label><textarea name="summary" rows="2" required class="input" placeholder="Summary of overall condition..."></textarea></div>
+            <div class="grid-2" style="gap:12px;">
+              <div><label class="field-label">Visual Inspection Findings</label><textarea name="visual_findings" rows="2" required class="input"></textarea></div>
+              <div><label class="field-label">Thermal Imaging Findings</label><textarea name="thermal_findings" rows="2" required class="input"></textarea></div>
+            </div>
+            <div class="grid-3" style="gap:12px;">
+              <div><label class="field-label">Key Defect Area</label><input name="defect_area" required class="input" placeholder="Guest Bathroom Wall" /></div>
+              <div><label class="field-label">Defect Category</label><input name="defect_category" value="Water Leakage / Dampness" class="input" /></div>
+              <div><label class="field-label">Detection Method</label><input name="defect_method" value="Infrared Thermal Imaging + Moisture Meter" class="input" /></div>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div><label class="field-label">Defect Observation</label><input name="defect_description" required class="input" /></div>
+              <div><label class="field-label">Recommended Solution</label><input name="defect_solution" required class="input" /></div>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div><label class="field-label">Optical Photo Upload</label><input name="optical_file" type="file" accept="image/*" class="input" /></div>
+              <div><label class="field-label">Thermal Scan Image Upload</label><input name="thermal_file" type="file" accept="image/*" class="input" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Publish Health Report &amp; Generate PDF</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rental Enquiries -->
+    <div class="dash-panel" data-dash-panel="enquiries">
+      <h2 style="margin-bottom:14px;">All Rental Enquiries &amp; Visit Requests</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Applicant</th><th>Property</th><th>Type</th><th>Visit Slot</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for e in enquiries %}
+            <tr>
+              <td><strong>{{ e.name }}</strong><br><small>{{ e.phone }} &bull; {{ e.email }}</small></td>
+              <td>{{ e.property_title }}</td>
+              <td>{{ e.enquiry_type|title }}</td>
+              <td>{{ e.visit_date }} {{ e.visit_time }}</td>
+              <td><span class="badge badge-teal">{{ e.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="dash-panel" data-dash-panel="users">
+      <h2 style="margin-bottom:14px;">Customers &amp; Property Owners</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>City</th><th>Joined</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td><strong>{{ u.name }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone }}</td>
+              <td><span class="badge badge-soft">{{ u.role|title }}</span></td>
+              <td>{{ u.city }}</td>
+              <td>{{ u.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Contact Leads -->
+    <div class="dash-panel" data-dash-panel="leads">
+      <h2 style="margin-bottom:14px;">Inbound Contact &amp; Quote Leads</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Lead</th><th>Service Interest</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for l in leads %}
+            <tr>
+              <td><strong>{{ l.name }}</strong><br><small>{{ l.phone }} &bull; {{ l.email }}</small></td>
+              <td>{{ l.service_interest }}</td>
+              <td>{{ l.message }}</td>
+              <td>
+                <form action="/admin/leads/{{ l.id }}/status" method="post" style="display:flex; gap:6px;">
+                  <select name="status" class="input" style="padding:5px 8px; font-size:12px;">
+                    <option {% if l.status=='New' %}selected{% endif %}>New</option>
+                    <option {% if l.status=='Contacted' %}selected{% endif %}>Contacted</option>
+                    <option {% if l.status=='Resolved' %}selected{% endif %}>Resolved</option>
+                  </select>
+                  <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No inbound leads yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="section" style="padding:34px 0 68px;">
+  <div class="container">
+    <div style="margin-bottom:18px; font-size:13.5px; color:var(--text-light);">
+      <a href="/" style="color:var(--teal);">Home</a> &rsaquo; <a href="/rent" style="color:var(--teal);">Rent Property</a> &rsaquo; <span>{{ prop.title }}</span>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 1.6fr 1fr; gap:28px; align-items:start;">
+      <!-- Left: Photos, Specs, Amenities, Map -->
+      <div>
+        <div class="card" style="overflow:hidden; margin-bottom:22px;">
+          <div style="position:relative; aspect-ratio:16/9; background:var(--navy);">
+            <img id="mainGalleryImg" src="{{ prop.images[0] if prop.images else '/static/images/property-2bhk.png' }}" alt="{{ prop.title }}" style="width:100%; height:100%; object-fit:cover;" />
+            <div class="prop-badges">
+              <span class="badge badge-navy">{{ prop.property_type }}</span>
+              <span class="badge badge-teal">{{ prop.furnishing }}</span>
+              <span class="badge badge-success">{{ prop.status|title }}</span>
+            </div>
+            <button type="button" class="fav-btn {% if prop.id in fav_ids %}active{% endif %}" data-fav-toggle="{{ prop.id }}">
+              {{ '♥' if prop.id in fav_ids else '♡' }}
+            </button>
+          </div>
+          {% if prop.images|length > 1 %}
+          <div style="display:flex; gap:10px; padding:12px; background:var(--surface-alt); overflow-x:auto;">
+            {% for img in prop.images %}
+              <img src="{{ img }}" onclick="document.getElementById('mainGalleryImg').src='{{ img }}'" alt="Thumbnail" style="width:110px; height:68px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid #fff;" />
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card" style="margin-bottom:22px;">
+          <div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <h1 style="font-size:26px; margin-bottom:4px;">{{ prop.title }}</h1>
+                <p style="margin:0; color:var(--text-muted);">&#128205; {{ prop.address }}</p>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:26px; font-weight:800; color:var(--navy);">₹{{ "{:,}".format(prop.monthly_rent) }}<small style="font-size:13px; color:var(--text-light);">/month</small></div>
+                <div style="font-size:13px; color:var(--text-muted);">Deposit: ₹{{ "{:,}".format(prop.security_deposit) }} &bull; Maint: ₹{{ "{:,}".format(prop.maintenance_charge) }}</div>
+              </div>
+            </div>
+
+            <div class="grid-4" style="gap:12px; padding:16px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-bottom:18px;">
+              <div><small style="color:var(--text-light);">Configuration</small><div style="font-weight:700;">{{ prop.bhk }} BHK</div></div>
+              <div><small style="color:var(--text-light);">Carpet / Built-up</small><div style="font-weight:700;">{{ prop.area_sqft }} sq.ft</div></div>
+              <div><small style="color:var(--text-light);">Floor &amp; Facing</small><div style="font-weight:700;">{{ prop.floor_info }} ({{ prop.facing }})</div></div>
+              <div><small style="color:var(--text-light);">Availability</small><div style="font-weight:700;">{{ prop.available_from }}</div></div>
+            </div>
+
+            <h3>About This Property</h3>
+            <p style="color:var(--text-muted);">{{ prop.description }}</p>
+            <p style="font-size:13.5px; color:var(--text-muted);"><strong>Preferred Tenants:</strong> {{ prop.preferred_tenants }}</p>
+
+            {% if linked_report %}
+            <div style="background:var(--teal-soft); border:1px solid var(--teal-tint); border-radius:12px; padding:14px 18px; margin:18px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="color:var(--navy);">Nestora Property Health Certified ({{ linked_report.condition_score }}/100)</strong>
+                <div style="font-size:13px; color:var(--text-muted);">Thermal &amp; visual inspection completed on {{ linked_report.inspection_date }} &bull; {{ linked_report.overall_risk }} Risk</div>
+              </div>
+              <a href="/reports/{{ linked_report.id }}" class="btn btn-primary btn-sm">View Health Report</a>
+            </div>
+            {% endif %}
+
+            <h3 style="margin-top:20px;">Amenities &amp; Features</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              {% for am in prop.amenities %}
+                <span class="badge badge-soft" style="padding:7px 12px; font-size:12.5px;">&#10003; {{ am }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        {% if prop.video_url %}
+        <div class="card" style="margin-bottom:22px;">
+          <div class="card-body">
+            <h3>Video Walkthrough</h3>
+            <div style="aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#000;">
+              <iframe src="{{ prop.video_url }}" title="Property Video Tour" style="width:100%; height:100%; border:0;" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Location & Google Maps Integration -->
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <h3 style="margin:0;">Neighborhood Location</h3>
+              <a href="https://www.google.com/maps/search/?api=1&query={{ prop.latitude }},{{ prop.longitude }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open in Google Maps &rarr;</a>
+            </div>
+            <div class="map-canvas" style="height:220px;">
+              <div class="map-grid-lines"></div>
+              <div class="map-pin active" style="left:50%; top:50%;">
+                &#128205; {{ prop.locality }}, {{ prop.city }} ({{ prop.latitude }}, {{ prop.longitude }})
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Schedule Visit & Owner Contact -->
+      <aside id="enquiry-form" style="display:grid; gap:20px;">
+        <div class="card">
+          <div class="card-body">
+            <span class="eyebrow">Direct Owner Connect</span>
+            <h3 style="margin-bottom:4px;">Schedule a Property Visit</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+              Listed by <strong>{{ prop.owner_name }}</strong> &bull; Zero Brokerage
+            </p>
+
+            <form action="/api/enquiries" method="post" style="display:grid; gap:11px;">
+              <input type="hidden" name="property_id" value="{{ prop.id }}" />
+              <input type="hidden" name="redirect_to" value="/properties/{{ prop.id }}" />
+              <div>
+                <label class="field-label">Enquiry Type</label>
+                <select name="enquiry_type" class="input">
+                  <option value="visit">Schedule In-Person / Video Visit</option>
+                  <option value="contact">Contact Owner / Ask Question</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Your Name</label>
+                <input name="name" required value="{{ user.name if user else '' }}" class="input" placeholder="Full name" />
+              </div>
+              <div>
+                <label class="field-label">Email</label>
+                <input name="email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">Phone / WhatsApp</label>
+                <input name="phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div>
+                  <label class="field-label">Preferred Date</label>
+                  <input name="visit_date" type="date" class="input" />
+                </div>
+                <div>
+                  <label class="field-label">Time Slot</label>
+                  <select name="visit_time" class="input">
+                    <option>10:00 AM - 12:00 PM</option>
+                    <option>12:00 PM - 03:00 PM</option>
+                    <option>04:00 PM - 07:00 PM</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Message</label>
+                <textarea name="message" rows="3" class="input" placeholder="Move-in date, family size, or questions..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Visit / Send Enquiry</button>
+            </form>
+
+            <div style="margin-top:12px; display:grid; gap:8px;">
+              <a href="https://wa.me/{{ support_whatsapp }}?text=Hi%20Nestora%2C%20I%20am%20interested%20in%20{{ prop.title|urlencode }}%20in%20{{ prop.locality|urlencode }}." target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="width:100%;">
+                WhatsApp Property Advisor
+              </a>
+              <a href="/property-inspection#book-inspection" class="btn btn-outline btn-sm" style="width:100%;">
+                Book Pre-Move-In Health Checkup
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    {% if similar_properties %}
+    <div style="margin-top:48px;">
+      <h2 class="section-title" style="margin-bottom:20px;">Similar Properties Nearby</h2>
+      <div class="grid-3">
+        {% for prop in similar_properties %}
+          {% include "partials/property_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" style="padding:56px 0 64px;">
+  <img src="/static/images/waterproofing-terrace.png" alt="Terrace Waterproofing Service" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <span class="hero-pill">Diagnostic-First Leakage Solutions &bull; Up to 7-Year Service Warranty</span>
+    <h1 style="max-width:740px;">Permanent Waterproofing &amp; Dampness Treatment</h1>
+    <p class="hero-subtitle">Stop wall seepage, bathroom leakage, damp basements, and terrace cracks with pinless moisture mapping and polymer-modified membrane systems.</p>
+    <a href="#waterproofing-quote" class="btn btn-primary btn-lg">Book Seepage Inspection &amp; Quote</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Targeted Solutions</span>
+        <h2 class="section-title">Waterproofing Services We Offer</h2>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      {% for name, method, detail in [
+        ('Bathroom Waterproofing', 'Epoxy Grouting + PU Injection', 'Tile-free or full sunken-slab treatment sealing nahani traps and wet-zone joints.'),
+        ('Terrace Waterproofing', 'Fiber-Reinforced Elastomeric Membrane', 'UV-resistant reflective 5-coat waterproofing with crack bridging & heat reduction.'),
+        ('Wall Leakage Treatment', 'Crystalline Barrier + Breathable Plaster', 'Cures rising dampness, efflorescence salt deposits, and peeling interior paint.'),
+        ('Basement Waterproofing', 'Negative-Side Crystalline Slurry', 'Hydrostatic pressure sealing for retaining walls, lift pits, and sumps.'),
+        ('Kitchen Leakage Solutions', 'Trap Sealing + Under-Sink Barrier', 'Stops concealed drain drips behind modular kitchen carcasses before wood swells.'),
+        ('External Wall Waterproofing', 'Silane-Siloxane + Crack-Seal Coat', 'Monsoon-proof facade crack filling and rain-repellent elastomeric exterior coat.'),
+        ('Dampness & Seepage Detection', 'Thermal + Pinless Moisture Meter', 'Non-destructive mapping to trace leak origin before breaking any tiles.'),
+        ('Inspection & Quotation', 'Fixed-Rate Bill of Quantities', 'Room-by-room root-cause report with itemized chemical & labor quotation.')
+      ] %}
+      <div class="card card-hover">
+        <div class="card-body">
+          <span class="badge badge-soft" style="margin-bottom:8px;">{{ method }}</span>
+          <h3 style="font-size:16.5px; margin-bottom:6px;">{{ name }}</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ detail }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="waterproofing-quote">
+  <div class="container">
+    <div class="grid-2" style="gap:34px; align-items:center;">
+      <div>
+        <span class="eyebrow">Why Diagnostic Waterproofing Works</span>
+        <h2 class="section-title">Don't Paint Over Seepage. Cure the Source.</h2>
+        <p style="color:var(--text-muted); margin-bottom:16px;">
+          Most contractors simply scrape and apply waterproof putty—causing bubbling again within one monsoon. Our engineers first isolate whether moisture stems from a failed tile joint, concealed supply line, external facade crack, or terrace ponding.
+        </p>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-body" style="padding:16px;">
+            <strong>Standard Pricing Reference</strong>
+            <ul style="margin:8px 0 0; padding-left:18px; font-size:13.5px; color:var(--text-muted);">
+              <li>Bathroom Tile-Free Epoxy &amp; PU Grout: from ₹6,500 / bathroom</li>
+              <li>Terrace Elastomeric 5-Coat System: from ₹45 / sq.ft</li>
+              <li>Interior Damp Wall Crystalline Cure: from ₹85 / sq.ft</li>
+            </ul>
+          </div>
+        </div>
+        <a href="https://wa.me/{{ support_whatsapp }}?text=Hi%20Nestora%2C%20I%20need%20waterproofing%20inspection." target="_blank" rel="noopener" class="btn btn-whatsapp">Send Leakage Photos on WhatsApp</a>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <h3 style="margin-bottom:14px;">Book Waterproofing Inspection &amp; Quote</h3>
+          <form action="/api/bookings" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="category" value="Waterproofing" />
+            <input type="hidden" name="redirect_to" value="/waterproofing" />
+            <div>
+              <label class="field-label">Leakage / Waterproofing Type</label>
+              <select name="service_type" class="input">
+                <option>Bathroom Waterproofing</option>
+                <option>Terrace Waterproofing</option>
+                <option>Wall Leakage &amp; Dampness Treatment</option>
+                <option>Basement Waterproofing</option>
+                <option>Kitchen Leakage Solutions</option>
+                <option>External Wall Waterproofing</option>
+                <option>Dampness &amp; Seepage Detection Audit</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Your Name</label>
+                <input name="customer_name" required value="{{ user.name if user else '' }}" class="input" placeholder="Full name" />
+              </div>
+              <div>
+                <label class="field-label">Phone</label>
+                <input name="customer_phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Email</label>
+                <input name="customer_email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">City</label>
+                <select name="city" class="input">
+                  <option>Bengaluru</option>
+                  <option>Mumbai</option>
+                  <option>Pune</option>
+                  <option>Hyderabad</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Property Address</label>
+              <input name="property_address" required class="input" placeholder="Flat no, building, locality" />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Preferred Inspection Date</label>
+                <input name="preferred_date" type="date" class="input" />
+              </div>
+              <div>
+                <label class="field-label">Estimated Area / BHK</label>
+                <input name="bhk" value="2 BHK / ~400 sq.ft affected" class="input" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Describe Seepage Symptoms</label>
+              <textarea name="notes" rows="2" class="input" placeholder="Peeling paint, ceiling dripping, damp bathroom corner..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Book Waterproofing Site Visit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

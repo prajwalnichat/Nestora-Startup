@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:26px 0;">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <span class="eyebrow" style="color:#5EEAD4;">Customer &amp; Resident Portal</span>
+      <h1 style="color:#fff; font-size:26px; margin:0;">Hello, {{ user.name }}</h1>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="/rent" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">Browse Rentals</a>
+      <a href="/property-inspection#book-inspection" class="btn btn-primary btn-sm">+ Book Service</a>
+    </div>
+  </div>
+</section>
+
+<div class="container dash-shell">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <strong style="display:block; color:var(--navy);">{{ user.name }}</strong>
+      <small style="color:var(--text-light);">{{ user.email }} &bull; {{ user.city }}</small>
+    </div>
+    <button class="dash-tab-btn active" data-dash-tab="bookings">My Bookings &amp; Status <span>{{ bookings|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="saved">Saved Properties <span>{{ saved_properties|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="requests">My Service &amp; Visit Requests <span>{{ enquiries|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="reports">Inspection Reports &amp; PDFs <span>{{ reports|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="profile">Profile &amp; Contact Info <span>&#9881;</span></button>
+  </aside>
+
+  <div>
+    <!-- My Bookings & Status -->
+    <div class="dash-panel active" data-dash-panel="bookings">
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="kpi-card"><span>Active Service Bookings</span><strong>{{ bookings|length }}</strong></div>
+        <div class="kpi-card"><span>Saved Favourite Flats</span><strong>{{ saved_properties|length }}</strong></div>
+        <div class="kpi-card"><span>Inspection PDFs Ready</span><strong>{{ reports|length }}</strong></div>
+      </div>
+
+      <h2 style="margin-bottom:14px;">My Bookings &amp; Booking Status</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Service</th><th>Property</th><th>Assigned Professional</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><span class="badge badge-soft">{{ b.category }}</span></td>
+              <td><strong>{{ b.service_type }}</strong><br><small>{{ b.preferred_date or b.created_at }}</small></td>
+              <td>{{ b.property_address }}</td>
+              <td>{{ b.assigned_pro }}</td>
+              <td><span class="badge {% if b.status=='Completed' %}badge-success{% elif b.status=='Cancelled' %}badge-danger{% else %}badge-teal{% endif %}">{{ b.status }}</span></td>
+              <td>
+                {% if b.status not in ['Completed', 'Cancelled'] %}
+                <form action="/customer/bookings/{{ b.id }}/cancel" method="post">
+                  <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                </form>
+                {% else %}
+                <small style="color:var(--text-light);">Closed</small>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No service bookings yet. <a href="/property-inspection" style="color:var(--teal);">Book a service</a>.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Saved Properties -->
+    <div class="dash-panel" data-dash-panel="saved">
+      <h2 style="margin-bottom:14px;">Saved Favourite Properties</h2>
+      {% if saved_properties %}
+      <div class="grid-2">
+        {% for prop in saved_properties %}
+          {% include "partials/property_card.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card"><div class="card-body">No saved properties yet. Tap the heart icon on any home in <a href="/rent" style="color:var(--teal);">Rent Property</a>!</div></div>
+      {% endif %}
+    </div>
+
+    <!-- My Service & Visit Requests -->
+    <div class="dash-panel" data-dash-panel="requests">
+      <h2 style="margin-bottom:14px;">My Rental Visits &amp; Enquiries</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Property</th><th>Type</th><th>Visit Slot</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for e in enquiries %}
+            <tr>
+              <td><a href="/properties/{{ e.property_id }}" style="font-weight:700; color:var(--navy);">{{ e.property_title }}</a><br><small>{{ e.locality }}, {{ e.city }}</small></td>
+              <td>{{ e.enquiry_type|title }}</td>
+              <td>{{ e.visit_date }} {{ e.visit_time }}</td>
+              <td>{{ e.message }}</td>
+              <td><span class="badge badge-teal">{{ e.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No rental visits scheduled yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inspection Reports & Downloads -->
+    <div class="dash-panel" data-dash-panel="reports">
+      <h2 style="margin-bottom:14px;">Inspection Reports &amp; PDF Downloads</h2>
+      <div class="grid-2">
+        {% for r in reports %}
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-soft">{{ r.report_code }}</span>
+              <span class="badge {% if r.overall_risk=='High' %}badge-danger{% elif r.overall_risk=='Medium' %}badge-warn{% else %}badge-success{% endif %}">{{ r.overall_risk }} Risk</span>
+            </div>
+            <h3 style="margin:10px 0 4px;">{{ r.property_title }}</h3>
+            <p style="font-size:13px; color:var(--text-muted);">{{ r.property_address }} &bull; Score: <strong>{{ r.condition_score }}/100</strong></p>
+            <div style="display:flex; gap:8px;">
+              <a href="/reports/{{ r.id }}" class="btn btn-outline btn-sm">Inspect Online</a>
+              <a href="/reports/{{ r.id }}/pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="dash-panel" data-dash-panel="profile">
+      <div class="card" style="max-width:560px;">
+        <div class="card-body">
+          <h2 style="margin-bottom:14px;">Profile &amp; Contact Information</h2>
+          <form action="/customer/profile/update" method="post" style="display:grid; gap:12px;">
+            <div><label class="field-label">Full Name</label><input name="name" value="{{ user.name }}" required class="input" /></div>
+            <div><label class="field-label">Email Address</label><input value="{{ user.email }}" disabled class="input" style="background:var(--surface-alt);" /></div>
+            <div><label class="field-label">Phone / WhatsApp</label><input name="phone" value="{{ user.phone }}" required class="input" /></div>
+            <div><label class="field-label">City</label><input name="city" value="{{ user.city }}" required class="input" /></div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

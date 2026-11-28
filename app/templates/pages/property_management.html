@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" style="padding:56px 0 64px;">
+  <img src="/static/images/property-3bhk.png" alt="Managed Residence" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <span class="hero-pill">Built for NRI &amp; Remote Property Owners</span>
+    <h1 style="max-width:760px;">Property Maintenance &amp; End-to-End Rental Management</h1>
+    <p class="hero-subtitle">Manage your apartment without being physically present. From tenant coordination and rent tracking to plumbing, painting, cleaning, and quarterly condition audits.</p>
+    <a href="#book-management" class="btn btn-primary btn-lg">Book Maintenance or Care Plan</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Hands-Free Ownership</span>
+        <h2 class="section-title">Everything Managed in One Place</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for title, desc in [
+        ('Regular Property Inspections', 'Quarterly visual + moisture spot checks with photo updates sent directly to your Owner Dashboard.'),
+        ('Deep Cleaning Services', 'Move-in/move-out sanitization, kitchen degreasing, bathroom descaling & sofa shampooing.'),
+        ('Plumbing & Electrical Repairs', 'On-demand certified technicians for geysers, switches, MCBs, taps, and concealed leaks.'),
+        ('Painting & Refresh', 'Interior/exterior repainting, damp-resistant primers & rental turnaround touch-ups.'),
+        ('Tenant Coordination & Rent Tracking', 'Automated rent reminders, escrow tracking, lease renewals & society NOC handling.'),
+        ('Maintenance History & Updates', 'Timestamped repair ledger, vendor invoices, and live job status inside your dashboard.')
+      ] %}
+      <div class="card card-hover">
+        <div class="card-body">
+          <h3 style="font-size:17px; margin-bottom:8px;">{{ title }}</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="book-management">
+  <div class="container">
+    <div class="grid-2" style="gap:32px; align-items:start;">
+      <div>
+        <span class="eyebrow">Care Plans</span>
+        <h2 class="section-title">Annual &amp; On-Demand Management Plans</h2>
+        <div style="display:grid; gap:14px; margin-top:16px;">
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between;">
+                <h3>Essential Maintenance Plan</h3>
+                <strong style="color:var(--teal);">₹1,499/mo</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">2 preventive inspections/yr, priority plumbing &amp; electrical dispatch, digital repair ledger.</p>
+            </div>
+          </div>
+          <div class="card" style="border-color:var(--teal);">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between;">
+                <h3>Complete Rental Management (NRI Pro)</h3>
+                <strong style="color:var(--teal);">6% of Rent</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">Tenant placement, KYC, agreement, rent collection tracking, move-in/out thermal audit &amp; repairs.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between;">
+                <h3>On-Demand Single Service</h3>
+                <strong style="color:var(--teal);">Pay Per Job</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">Book one-time deep cleaning, full flat painting, plumbing, or electrical repair anytime.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <h3 style="margin-bottom:14px;">Book Maintenance or Management Plan</h3>
+          <form action="/api/bookings" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="category" value="Property Management" />
+            <input type="hidden" name="redirect_to" value="/property-management" />
+            <div>
+              <label class="field-label">Service / Care Plan</label>
+              <select name="service_type" class="input">
+                <option>Complete Rental Management (NRI Pro)</option>
+                <option>Essential Maintenance Plan</option>
+                <option>Deep Cleaning &amp; Sanitization</option>
+                <option>Plumbing &amp; Electrical Repair</option>
+                <option>Full Flat Painting &amp; Touch-Up</option>
+                <option>Quarterly Property Condition Inspection</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Owner / Resident Name</label>
+                <input name="customer_name" required value="{{ user.name if user else '' }}" class="input" placeholder="Full name" />
+              </div>
+              <div>
+                <label class="field-label">Phone / WhatsApp</label>
+                <input name="customer_phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Email</label>
+                <input name="customer_email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">City</label>
+                <select name="city" class="input">
+                  <option>Bengaluru</option>
+                  <option>Mumbai</option>
+                  <option>Pune</option>
+                  <option>Hyderabad</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Property Address</label>
+              <input name="property_address" required class="input" placeholder="Apartment, locality..." />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Preferred Date</label>
+                <input name="preferred_date" type="date" class="input" />
+              </div>
+              <div>
+                <label class="field-label">BHK</label>
+                <select name="bhk" class="input">
+                  <option>1 BHK</option>
+                  <option selected>2 BHK</option>
+                  <option>3 BHK</option>
+                  <option>4+ BHK</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Maintenance Notes</label>
+              <textarea name="notes" rows="2" class="input" placeholder="Tenant present, NRI owner abroad, specific repairs needed..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Submit Service Request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

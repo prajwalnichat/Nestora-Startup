@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+  <img src="/static/images/hero-apartment.png" alt="Modern Luxury Residence" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <div class="hero-pill">
+      <span>&#9733;</span> India's Integrated PropTech, Diagnostics &amp; Home Care Platform
+    </div>
+    <h1>{{ brand_tagline }}</h1>
+    <p class="hero-subtitle">{{ brand_subtitle }}</p>
+
+    <!-- Search Bar (NoBroker-inspired, modern glass-white) -->
+    <div class="search-bar-card">
+      <div class="search-tabs">
+        <button type="button" class="search-tab active">Rent a Flat</button>
+        <a href="/list-property" class="search-tab">List Your Property (Zero Brokerage)</a>
+        <a href="/property-inspection" class="search-tab">Book Health Checkup</a>
+        <a href="/interior-design" class="search-tab">Interior Quote</a>
+      </div>
+
+      <form action="/rent" method="get" class="search-grid">
+        <div>
+          <label class="field-label" for="heroLocation">Location / Locality / City</label>
+          <input id="heroLocation" name="q" type="text" class="input" placeholder="e.g. Indiranagar, Bengaluru, Bandra, Powai..." />
+        </div>
+        <div>
+          <label class="field-label" for="heroType">Property Type</label>
+          <select id="heroType" name="property_type" class="input">
+            <option value="">All Property Types</option>
+            <option value="Apartment">Residential Apartment</option>
+            <option value="Villa">Independent Villa</option>
+            <option value="Studio">Studio / 1 RK</option>
+            <option value="Penthouse">Penthouse</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="heroBudget">Max Monthly Rent</label>
+          <select id="heroBudget" name="max_rent" class="input">
+            <option value="">Any Budget</option>
+            <option value="30000">Up to ₹30,000</option>
+            <option value="50000">Up to ₹50,000</option>
+            <option value="75000">Up to ₹75,000</option>
+            <option value="120000">Up to ₹1,20,000</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="heroBhk">BHK</label>
+          <select id="heroBhk" name="bhk" class="input">
+            <option value="">Any BHK</option>
+            <option value="1">1 BHK</option>
+            <option value="2">2 BHK</option>
+            <option value="3">3 BHK</option>
+            <option value="4+">4+ BHK</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Search Homes</button>
+      </form>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <strong>0% Brokerage</strong>
+        <span>Direct Owner Connections</span>
+      </div>
+      <div class="hero-metric">
+        <strong>360° Thermal Audit</strong>
+        <span>Moisture, Electrical &amp; Crack Scans</span>
+      </div>
+      <div class="hero-metric">
+        <strong>45-Day Turnkey</strong>
+        <span>2D/3D Interiors &amp; Waterproofing</span>
+      </div>
+      <div class="hero-metric">
+        <strong>NRI &amp; Remote Care</strong>
+        <span>Rent Tracking &amp; Maintenance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Service Categories Strip -->
+<section class="section" style="padding:48px 0;">
+  <div class="container">
+    <div class="grid-6">
+      <a href="/rent" class="cat-tile">
+        <div class="cat-icon">&#127968;</div>
+        <strong>Rent a Flat</strong>
+        <span>Verified zero-brokerage homes</span>
+      </a>
+      <a href="/list-property" class="cat-tile">
+        <div class="cat-icon">&#128221;</div>
+        <strong>List Property</strong>
+        <span>Find vetted tenants faster</span>
+      </a>
+      <a href="/interior-design" class="cat-tile">
+        <div class="cat-icon">&#127912;</div>
+        <strong>Interior Design</strong>
+        <span>2D/3D &amp; modular kitchens</span>
+      </a>
+      <a href="/waterproofing" class="cat-tile">
+        <div class="cat-icon">&#128167;</div>
+        <strong>Waterproofing</strong>
+        <span>Terrace, bath &amp; seepage cure</span>
+      </a>
+      <a href="/property-inspection" class="cat-tile">
+        <div class="cat-icon">&#128269;</div>
+        <strong>Health Checkup</strong>
+        <span>Thermal scan + PDF report</span>
+      </a>
+      <a href="/property-management" class="cat-tile">
+        <div class="cat-icon">&#128736;</div>
+        <strong>Management</strong>
+        <span>Remote maintenance &amp; rent</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Rental Properties -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Curated Rentals</span>
+        <h2 class="section-title">Featured Rental Properties</h2>
+        <p class="section-desc">Inspected, verified residences with transparent rent, security deposit, and direct visit scheduling.</p>
+      </div>
+      <a href="/rent" class="btn btn-outline">Explore All Rentals &rarr;</a>
+    </div>
+
+    <div class="grid-3">
+      {% for prop in featured_properties %}
+        {% include "partials/property_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Flagship Property Health Checkup Highlight -->
+<section class="section">
+  <div class="container">
+    <div class="card" style="overflow:hidden; border-color:#99F6E4;">
+      <div class="grid-2" style="gap:0; align-items:stretch;">
+        <div class="card-body" style="padding:36px;">
+          <span class="eyebrow">Signature Diagnostic Service</span>
+          <h2 class="section-title">Property Health Checkup &amp; Thermal Scanning</h2>
+          <p style="color:var(--text-muted); margin-bottom:20px;">
+            Moving into a flat, buying a home, or handing over to tenants? Detect hidden moisture seepage, electrical panel hotspots, plumbing leaks, and wall cracks before they become expensive repairs.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; font-size:13.5px; font-weight:600;">
+            <div>&#10003; Infrared Thermal Imaging</div>
+            <div>&#10003; Pinless Moisture Detection</div>
+            <div>&#10003; Electrical Safety &amp; ELCB</div>
+            <div>&#10003; Plumbing &amp; Trap Audit</div>
+            <div>&#10003; 0–100 Health Score</div>
+            <div>&#10003; Downloadable PDF Report</div>
+          </div>
+          <div class="alert-box" style="margin-bottom:22px; font-size:13px;">
+            <strong>Scientific Transparency:</strong> We clearly separate <strong>Visual Inspection</strong>, <strong>Thermal Imaging</strong> (surface temperature anomalies), and <strong>Specialist Structural Assessment</strong>. Thermal scanning alone cannot detect all structural defects.
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="/property-inspection#book-inspection" class="btn btn-primary">Book Inspection (₹2,999+)</a>
+            <a href="/reports/{{ sample_report.id if sample_report else 1 }}" class="btn btn-outline">View Sample Report</a>
+          </div>
+        </div>
+        <div style="position:relative; min-height:340px; background:var(--navy);">
+          <img src="/static/images/thermal-scan.png" alt="Infrared Thermal Moisture Inspection" style="width:100%; height:100%; object-fit:cover;" />
+          <div style="position:absolute; bottom:18px; left:18px; right:18px; background:rgba(9,23,43,0.9); color:#fff; padding:14px 18px; border-radius:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:12px; color:#5EEAD4; font-weight:700;">SAMPLE DIAGNOSTIC CAPTURE</div>
+                <div style="font-size:14px; font-weight:600;">4.3°C Subsurface Moisture Anomaly Detected</div>
+              </div>
+              <span class="badge badge-danger">High Risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Home Services -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">All Under One Roof</span>
+        <h2 class="section-title">Popular Home &amp; Property Services</h2>
+        <p class="section-desc">Delivered by certified engineers, interior architects, and vetted maintenance crews with fixed upfront quotes.</p>
+      </div>
+      <a href="/contact" class="btn btn-navy">Request Custom Quote</a>
+    </div>
+
+    <div class="grid-4">
+      <div class="card card-hover">
+        <img src="/static/images/modular-kitchen.png" alt="Interior Design" style="height:175px; width:100%; object-fit:cover; border-radius:12px 12px 0 0;" />
+        <div class="card-body">
+          <span class="badge badge-soft" style="margin-bottom:10px;">From ₹2.2 Lakhs</span>
+          <h3>Interior Designing</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">Modular kitchens, wardrobes, false ceilings, 2D/3D renders &amp; budget estimator.</p>
+          <a href="/interior-design" class="btn btn-outline btn-sm" style="width:100%;">Explore &amp; Estimate</a>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <img src="/static/images/waterproofing-terrace.png" alt="Waterproofing" style="height:175px; width:100%; object-fit:cover; border-radius:12px 12px 0 0;" />
+        <div class="card-body">
+          <span class="badge badge-soft" style="margin-bottom:10px;">Up to 7-Yr Warranty</span>
+          <h3>Waterproofing</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">Terrace membranes, bathroom PU grouting, basement &amp; wall seepage treatment.</p>
+          <a href="/waterproofing" class="btn btn-outline btn-sm" style="width:100%;">Book Seepage Audit</a>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <img src="/static/images/thermal-scan.png" alt="Thermal Inspection" style="height:175px; width:100%; object-fit:cover; border-radius:12px 12px 0 0;" />
+        <div class="card-body">
+          <span class="badge badge-soft" style="margin-bottom:10px;">From ₹2,999</span>
+          <h3>Property Inspection</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">Thermal imaging, moisture, plumbing, electrical &amp; visual structural checklist + PDF.</p>
+          <a href="/property-inspection" class="btn btn-outline btn-sm" style="width:100%;">View Health Checkup</a>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <img src="/static/images/property-3bhk.png" alt="Property Management" style="height:175px; width:100%; object-fit:cover; border-radius:12px 12px 0 0;" />
+        <div class="card-body">
+          <span class="badge badge-soft" style="margin-bottom:10px;">From ₹1,499/mo</span>
+          <h3>Property Management</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">Remote owner care: tenant coordination, rent tracking, cleaning &amp; repairs.</p>
+          <a href="/property-management" class="btn btn-outline btn-sm" style="width:100%;">Manage Remotely</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="section section-navy">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" style="color:#5EEAD4;">The Nestora Advantage</span>
+        <h2 class="section-title">Why Homeowners &amp; Tenants Trust Us</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+        <div class="card-body">
+          <div style="font-size:26px; margin-bottom:10px;">&#128176;</div>
+          <h3 style="color:#fff;">Zero Brokerage Rentals</h3>
+          <p style="font-size:13.5px; color:#CBD5E1;">Connect directly with verified owners or manage tenant visits transparently with zero middleman fees.</p>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+        <div class="card-body">
+          <div style="font-size:26px; margin-bottom:10px;">&#127777;</div>
+          <h3 style="color:#fff;">Evidence-Led Diagnostics</h3>
+          <p style="font-size:13.5px; color:#CBD5E1;">Every property inspection comes with optical photos, FLIR thermal evidence, risk grades &amp; repair estimates.</p>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+        <div class="card-body">
+          <div style="font-size:26px; margin-bottom:10px;">&#128202;</div>
+          <h3 style="color:#fff;">Dedicated SaaS Dashboards</h3>
+          <p style="font-size:13.5px; color:#CBD5E1;">Separate portals for Owners, Customers, and Admins to track leases, rent, service tickets, and PDFs.</p>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+        <div class="card-body">
+          <div style="font-size:26px; margin-bottom:10px;">&#128737;</div>
+          <h3 style="color:#fff;">Single-Point Accountability</h3>
+          <p style="font-size:13.5px; color:#CBD5E1;">From finding a tenant to fixing bathroom seepage or redesigning a kitchen, one team owns the SLA.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Verified Stories</span>
+        <h2 class="section-title">Rated 4.9/5 by Owners &amp; Residents</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-body">
+          <div style="color:#F59E0B; font-size:16px; margin-bottom:10px;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="font-size:14px; color:var(--text-muted);">"Living in Singapore, managing my Indiranagar 3 BHK was stressful. Nestora ran a thermal health checkup, fixed a hidden bathroom leak with epoxy grouting, and placed a corporate tenant in 11 days."</p>
+          <div style="margin-top:14px; font-weight:700; color:var(--navy);">Rohan Deshmukh</div>
+          <div style="font-size:12px; color:var(--text-light);">NRI Property Owner &bull; Bengaluru</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div style="color:#F59E0B; font-size:16px; margin-bottom:10px;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="font-size:14px; color:var(--text-muted);">"We booked the Property Health Checkup before signing our lease. Their PDF report flagged a warm geyser MCB and kitchen trap drip, which the owner repaired before move-in!"</p>
+          <div style="margin-top:14px; font-weight:700; color:var(--navy);">Aarav Mehta</div>
+          <div style="font-size:12px; color:var(--text-light);">Tenant &bull; Bengaluru</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div style="color:#F59E0B; font-size:16px; margin-bottom:10px;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="font-size:14px; color:var(--text-muted);">"Their 3D visualization and budget calculator matched our final modular kitchen and living room handover invoice within 3%. Super clean execution and zero hidden surprises."</p>
+          <div style="margin-top:14px; font-weight:700; color:var(--navy);">Priya Nair</div>
+          <div style="font-size:12px; color:var(--text-light);">Homeowner &bull; Mumbai</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact & Enquiry Section -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="grid-2" style="align-items:center; gap:36px;">
+      <div>
+        <span class="eyebrow">Need Expert Advice?</span>
+        <h2 class="section-title">Talk to a Nestora Property Specialist</h2>
+        <p class="section-desc" style="margin-bottom:20px;">
+          Whether you want to rent out a flat, schedule a thermal inspection, waterproof your terrace, or get an interior design consultation — get a tailored plan in 30 minutes.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:14.5px; margin-bottom:22px;">
+          <div><strong>&#128222; Helpline:</strong> {{ support_phone }}</div>
+          <div><strong>&#9993; Email:</strong> {{ support_email }}</div>
+          <div><strong>&#128205; HQ:</strong> {{ office_address }}</div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="https://wa.me/{{ support_whatsapp }}" target="_blank" rel="noopener" class="btn btn-whatsapp">Chat on WhatsApp</a>
+          <a href="/login" class="btn btn-outline">Explore Live Demo Dashboards</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h3 style="margin-bottom:14px;">Quick Enquiry &amp; Callback</h3>
+          <form action="/api/contact" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="redirect_to" value="/" />
+            <input type="hidden" name="subject" value="Homepage Quick Enquiry" />
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label class="field-label">Full Name</label>
+                <input name="name" required class="input" placeholder="Your name" />
+              </div>
+              <div>
+                <label class="field-label">Phone Number</label>
+                <input name="phone" required class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div>
+                <label class="field-label">Email Address</label>
+                <input name="email" type="email" required class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">Service Needed</label>
+                <select name="service_interest" class="input">
+                  <option>Property Health Checkup</option>
+                  <option>Rent / List Property</option>
+                  <option>Interior Design</option>
+                  <option>Waterproofing</option>
+                  <option>Property Management</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Requirement Details</label>
+              <textarea name="message" rows="3" required class="input" placeholder="Tell us your property location, BHK, or issue..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Request Callback &amp; Quote</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:32px 0;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+      <div>
+        <span class="eyebrow" style="color:#5EEAD4;">Zero-Brokerage Rentals</span>
+        <h1 style="color:#fff; font-size:28px; margin:0;">Discover Verified Homes for Rent</h1>
+      </div>
+      <a href="/list-property" class="btn btn-primary">+ List Your Property Free</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding:32px 0 64px;">
+  <div class="container discovery-layout">
+    <!-- Filter Sidebar (NoBroker-inspired) -->
+    <aside class="filter-sidebar">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:17px;">Filters</h3>
+        <a href="/rent" style="font-size:12.5px; color:var(--teal); font-weight:700;">Reset All</a>
+      </div>
+
+      <form action="/rent" method="get">
+        <div class="filter-group">
+          <label class="field-label">Search Locality or Title</label>
+          <input name="q" value="{{ filters.q }}" class="input" placeholder="e.g. Indiranagar, Powai..." />
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">City</label>
+          <select name="city" class="input">
+            <option value="">All Cities</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if filters.city|lower == c|lower %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">Property Type</label>
+          <select name="property_type" class="input">
+            <option value="">All Types</option>
+            {% for t in ['Apartment', 'Villa', 'Studio', 'Penthouse'] %}
+              <option value="{{ t }}" {% if filters.property_type|lower == t|lower %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">BHK Configuration</label>
+          <select name="bhk" class="input">
+            <option value="">Any BHK</option>
+            <option value="1" {% if filters.bhk == '1' %}selected{% endif %}>1 BHK</option>
+            <option value="2" {% if filters.bhk == '2' %}selected{% endif %}>2 BHK</option>
+            <option value="3" {% if filters.bhk == '3' %}selected{% endif %}>3 BHK</option>
+            <option value="4+" {% if filters.bhk == '4+' %}selected{% endif %}>4+ BHK</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">Furnishing</label>
+          <select name="furnishing" class="input">
+            <option value="">Any Furnishing</option>
+            {% for f in ['Furnished', 'Semi-Furnished', 'Unfurnished'] %}
+              <option value="{{ f }}" {% if filters.furnishing|lower == f|lower %}selected{% endif %}>{{ f }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">Max Monthly Rent (₹)</label>
+          <select name="max_rent" class="input">
+            <option value="">No Limit</option>
+            {% for r in [30000, 50000, 75000, 100000, 150000] %}
+              <option value="{{ r }}" {% if filters.max_rent == r|string %}selected{% endif %}>Up to ₹{{ "{:,}".format(r) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">Max Security Deposit (₹)</label>
+          <select name="max_deposit" class="input">
+            <option value="">No Limit</option>
+            {% for d in [100000, 200000, 350000, 500000] %}
+              <option value="{{ d }}" {% if filters.max_deposit == d|string %}selected{% endif %}>Up to ₹{{ "{:,}".format(d) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="field-label">Sort By</label>
+          <select name="sort" class="input">
+            <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured &amp; Popular</option>
+            <option value="rent_asc" {% if filters.sort == 'rent_asc' %}selected{% endif %}>Rent: Low to High</option>
+            <option value="rent_desc" {% if filters.sort == 'rent_desc' %}selected{% endif %}>Rent: High to Low</option>
+            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest Listings</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Apply Filters</button>
+      </form>
+    </aside>
+
+    <!-- Results + Map Discovery -->
+    <div>
+      <!-- Interactive Location-Based Map Discovery Card -->
+      <div class="card" style="margin-bottom:22px; overflow:hidden;">
+        <div class="card-body" style="padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="color:var(--navy); font-size:15px;">Location-Based Property Map Discovery</strong>
+              <span style="font-size:12.5px; color:var(--text-light); display:block;">Click any neighbourhood pin to preview rent and jump to the listing.</span>
+            </div>
+            <span class="badge badge-teal">{{ properties|length }} Properties Found</span>
+          </div>
+
+          <div class="map-canvas" id="discoveryMap">
+            <div class="map-grid-lines"></div>
+            {% for prop in properties %}
+              {% set left_pct = 15 + ((loop.index0 * 17) % 72) %}
+              {% set top_pct = 24 + ((loop.index0 * 23) % 56) %}
+              <a
+                href="/properties/{{ prop.id }}"
+                class="map-pin"
+                style="left: {{ left_pct }}%; top: {{ top_pct }}%;"
+                title="{{ prop.title }} — {{ prop.locality }}, {{ prop.city }}"
+              >
+                ₹{{ (prop.monthly_rent // 1000) }}k &bull; {{ prop.locality }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% if properties %}
+        <div class="grid-2">
+          {% for prop in properties %}
+            {% include "partials/property_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card">
+          <div class="card-body" style="text-align:center; padding:48px 24px;">
+            <h3>No properties match your exact filters</h3>
+            <p style="color:var(--text-muted);">Try clearing a budget or BHK filter to browse all verified homes.</p>
+            <a href="/rent" class="btn btn-primary">Show All Properties</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

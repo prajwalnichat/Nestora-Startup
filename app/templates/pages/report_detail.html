@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section" style="padding:36px 0 68px;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+      <div>
+        <a href="/property-inspection" style="font-size:13.5px; color:var(--teal); font-weight:600;">&larr; Back to Property Health Checkup</a>
+        <h1 style="margin:6px 0 4px;">Property Health Report: {{ report.report_code }}</h1>
+        <p style="margin:0; color:var(--text-muted);">{{ report.property_title }} &bull; {{ report.property_address }}</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="/reports/{{ report.id }}/pdf" class="btn btn-primary">Download Official PDF Report</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-body" style="padding:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; margin-bottom:22px;">
+          <div style="display:flex; align-items:center; gap:20px;">
+            <div class="score-ring" style="--score: {{ report.condition_score }};">
+              <div class="score-ring-inner">
+                <strong>{{ report.condition_score }}</strong>
+                <span>/ 100</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--teal); text-transform:uppercase;">Condition Assessment</div>
+              <h2 style="margin:2px 0 6px;">{{ report.overall_risk }} Risk Rating</h2>
+              <div style="font-size:13.5px; color:var(--text-muted);">Inspector: {{ report.inspector_name }} &bull; Date: {{ report.inspection_date }}</div>
+            </div>
+          </div>
+          <div style="background:var(--surface-alt); padding:16px 22px; border-radius:12px;">
+            <div style="font-size:12px; color:var(--text-light); font-weight:600;">Total Recommended Repair Budget</div>
+            <div style="font-size:24px; font-weight:800; color:var(--navy);">₹{{ "{:,}".format(report.total_estimated_cost) }}</div>
+          </div>
+        </div>
+
+        <p style="font-size:14.5px; color:var(--text);">{{ report.summary }}</p>
+
+        <div class="grid-3" style="gap:16px; margin-top:20px;">
+          <div style="padding:16px; border:1px solid var(--border); border-radius:12px;">
+            <h4 style="margin-bottom:6px;">Visual Inspection Findings</h4>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ report.visual_findings }}</p>
+          </div>
+          <div style="padding:16px; border:1px solid var(--teal-tint); background:var(--teal-soft); border-radius:12px;">
+            <h4 style="margin-bottom:6px;">Thermal Imaging Scan Findings</h4>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ report.thermal_findings }}</p>
+          </div>
+          <div style="padding:16px; border:1px solid #FDE68A; background:#FFFBEB; border-radius:12px;">
+            <h4 style="margin-bottom:6px;">Structural Assessment Scope</h4>
+            <p style="font-size:13px; color:#78350F; margin:0;">{{ report.structural_note }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-body">
+          <h4>Optical Photo Capture</h4>
+          <img src="{{ report.optical_image }}" alt="Optical capture" style="width:100%; height:280px; object-fit:cover; border-radius:10px;" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h4>Infrared Thermal Scan Capture</h4>
+          <img src="{{ report.thermal_image }}" alt="Thermal scan" style="width:100%; height:280px; object-fit:cover; border-radius:10px;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h3 style="margin-bottom:14px;">Detailed Defect Identification &amp; Repair Plan</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Method</th>
+                <th>Risk</th>
+                <th>Observation</th>
+                <th>Recommended Repair Solution</th>
+                <th>Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in report.defects_json %}
+              <tr>
+                <td><strong>{{ d.area }}</strong><br><small style="color:var(--text-light);">{{ d.category }}</small></td>
+                <td>{{ d.method }}</td>
+                <td><span class="badge {% if d.risk == 'High' %}badge-danger{% elif d.risk == 'Medium' %}badge-warn{% else %}badge-success{% endif %}">{{ d.risk }}</span></td>
+                <td>{{ d.description }}</td>
+                <td>{{ d.solution }}</td>
+                <td><strong>₹{{ "{:,}".format(d.estimated_cost) }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

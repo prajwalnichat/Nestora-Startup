@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" style="padding:56px 0 64px;">
+  <img src="/static/images/thermal-scan.png" alt="Thermal Property Inspection" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <span class="hero-pill">Non-Destructive Diagnostics &bull; Certified Engineers &bull; Instant PDF Report</span>
+    <h1 style="max-width:780px;">Complete Property Health Checkup &amp; Thermal Inspection</h1>
+    <p class="hero-subtitle">Uncover hidden water seepage, moisture pockets, electrical thermal hotspots, plumbing drips, and finish defects with a scored PDF health report.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="#book-inspection" class="btn btn-primary btn-lg">Book Property Inspection</a>
+      {% if featured_report %}
+        <a href="/reports/{{ featured_report.id }}/pdf" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.35);">Download Sample PDF Report</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- 10-Point Inspection Scope -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">10-Point Diagnostic Protocol</span>
+        <h2 class="section-title">What Our Property Health Checkup Covers</h2>
+      </div>
+    </div>
+
+    <div class="grid-3" style="gap:18px;">
+      {% for title, desc in [
+        ('1. Thermal Imaging / Scanning', 'High-resolution FLIR infrared thermography detects surface temperature deltas caused by concealed moisture or electrical overheating.'),
+        ('2. Moisture Detection', 'Pinless dielectric moisture meters measure relative dampness inside walls, ceilings, and skirting without drilling.'),
+        ('3. Water Leakage Detection', 'Traces active and intermittent seepage from overhead slabs, wet walls, shafts, and balcony slopes.'),
+        ('4. Wall Crack Detection', 'Measures hairline plaster shrinkage vs deeper masonry cracks across rooms and window lintels.'),
+        ('5. Dampness Inspection', 'Identifies efflorescence, fungal risk zones, and capillary rising dampness along lower wall bands.'),
+        ('6. Electrical Safety Inspection', 'Tests socket polarity, earthing voltage, ELCB/RCCB trip timing, and thermal load across the DB panel.'),
+        ('7. Plumbing Inspection', 'Checks angle valves, pressure drops, P-traps, flush cisterns, and concealed mixer weeping.'),
+        ('8. Bathroom & Kitchen Inspection', 'Evaluates tile-bed hollow sounding, epoxy grout gaps, trap sealing, and sink cabinet moisture.'),
+        ('9. Structural Visual Inspection', 'Visual survey of exposed columns, beams, slab soffits, and balconies for visible spalling or distress.'),
+        ('10. Ceiling & Flooring Inspection', 'Checks floor tile hollowness, slope drainage, gypsum false ceiling integrity, and door/window alignment.')
+      ] %}
+      <div class="card">
+        <div class="card-body" style="padding:18px;">
+          <h3 style="font-size:15.5px; margin-bottom:6px;">{{ title }}</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Critical Distinction: Visual vs Thermal vs Structural -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="alert-box" style="margin-bottom:28px;">
+      <strong>Engineering Transparency Notice:</strong> Thermal scanning alone <strong>cannot detect all structural defects</strong>. Infrared cameras detect surface thermal anomalies (such as moisture evaporation or electrical resistance heat), while visual checks evaluate accessible surfaces. Deep structural integrity requires a licensed structural engineer's specialist assessment.
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Inspection Method</th>
+            <th>What It Can Detect</th>
+            <th>Key Limitations / Scope Boundary</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Visual Inspection</strong></td>
+            <td>Visible wall/plaster cracks, peeling paint, efflorescence, hollow tiles, loose electrical fittings, leaking traps, concrete spalling.</td>
+            <td>Limited to accessible, exposed surfaces; cannot see inside finished walls or behind tiles.</td>
+          </tr>
+          <tr>
+            <td><strong>Thermal Imaging (Infrared)</strong></td>
+            <td>Surface temperature variations indicating subsurface moisture plumes, wet-wall seepage paths, missing insulation, and overloaded MCB/wire hotspots.</td>
+            <td>Measures surface thermal patterns only; does <strong>not</strong> measure concrete strength, rebar corrosion depth, or internal load capacity.</td>
+          </tr>
+          <tr>
+            <td><strong>Specialist Structural Assessment</strong></td>
+            <td>Load-bearing capacity, foundation settlement, ultrasonic pulse velocity (UPV), rebound hammer concrete strength, and rebar scanning.</td>
+            <td>Performed separately by licensed Structural Engineers when visual distress or structural alteration warrants invasive/NDT testing.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Sample Report Preview -->
+{% if featured_report %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Deliverable Preview</span>
+        <h2 class="section-title">Sample Property Health Report ({{ featured_report.report_code }})</h2>
+        <p class="section-desc">Every customer receives an interactive online dashboard report and a downloadable PDF with optical + thermal photos, risk ratings, and repair estimates.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/reports/{{ featured_report.id }}" class="btn btn-outline">Open Full Report Page</a>
+        <a href="/reports/{{ featured_report.id }}/pdf" class="btn btn-primary">Download PDF Report</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="padding:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding-bottom:22px; border-bottom:1px solid var(--border); margin-bottom:22px;">
+          <div style="display:flex; align-items:center; gap:20px;">
+            <div class="score-ring" style="--score: {{ featured_report.condition_score }};">
+              <div class="score-ring-inner">
+                <strong>{{ featured_report.condition_score }}</strong>
+                <span>/ 100 Score</span>
+              </div>
+            </div>
+            <div>
+              <h3 style="margin-bottom:4px;">{{ featured_report.property_title }}</h3>
+              <div style="font-size:13.5px; color:var(--text-muted);">{{ featured_report.property_address }}</div>
+              <div style="font-size:13px; color:var(--text-light); margin-top:4px;">Auditor: {{ featured_report.inspector_name }} &bull; Date: {{ featured_report.inspection_date }}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge {% if featured_report.overall_risk == 'High' %}badge-danger{% elif featured_report.overall_risk == 'Medium' %}badge-warn{% else %}badge-success{% endif %}" style="font-size:13px; padding:6px 14px;">
+              {{ featured_report.overall_risk }} Overall Risk
+            </span>
+            <div style="margin-top:8px; font-weight:700; color:var(--navy);">Est. Repair Cost: ₹{{ "{:,}".format(featured_report.total_estimated_cost) }}</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--text-light); margin-bottom:6px;">OPTICAL INSPECTION PHOTO</div>
+            <img src="{{ featured_report.optical_image }}" alt="Optical capture" style="width:100%; height:230px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" />
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--teal); margin-bottom:6px;">INFRARED THERMAL SCAN IMAGE</div>
+            <img src="{{ featured_report.thermal_image }}" alt="Thermal scan capture" style="width:100%; height:230px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Area &amp; Method</th>
+                <th>Risk</th>
+                <th>Detected Defect</th>
+                <th>Recommended Repair Solution</th>
+                <th>Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in featured_report.defects_json %}
+              <tr>
+                <td><strong>{{ d.area }}</strong><br><small style="color:var(--text-light);">{{ d.method }}</small></td>
+                <td>
+                  <span class="badge {% if d.risk == 'High' %}badge-danger{% elif d.risk == 'Medium' %}badge-warn{% else %}badge-success{% endif %}">{{ d.risk }}</span>
+                </td>
+                <td>{{ d.description }}</td>
+                <td>{{ d.solution }}</td>
+                <td><strong>₹{{ "{:,}".format(d.estimated_cost) }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Book Property Inspection Form -->
+<section class="section section-alt" id="book-inspection">
+  <div class="container">
+    <div class="grid-2" style="gap:32px; align-items:start;">
+      <div>
+        <span class="eyebrow">Transparent Inspection Packages</span>
+        <h2 class="section-title">Choose Your Inspection Package</h2>
+        <div style="display:grid; gap:14px; margin-top:18px;">
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">Essential Checkup (1–2 BHK)</h3>
+                <strong style="color:var(--teal); font-size:18px;">₹2,999</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">Visual check, moisture meter, plumbing &amp; electrical socket check + scored PDF report.</p>
+            </div>
+          </div>
+          <div class="card" style="border-color:var(--teal);">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">Gold 360° Thermal + Health Audit</h3>
+                <strong style="color:var(--teal); font-size:18px;">₹4,999</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">Full FLIR infrared thermal imaging, DB hotspot scan, moisture mapping, crack survey, repair BOQ &amp; PDF report.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">Pre-Purchase / Villa Audit (3–4+ BHK)</h3>
+                <strong style="color:var(--teal); font-size:18px;">₹7,499</strong>
+              </div>
+              <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 0;">Comprehensive 10-point thermal &amp; dampness audit for terraces, basements, bathrooms, and exterior facades.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <h3 style="margin-bottom:14px;">Book Property Health Checkup</h3>
+          <form action="/api/bookings" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="category" value="Property Inspection" />
+            <input type="hidden" name="redirect_to" value="/property-inspection" />
+            <div>
+              <label class="field-label">Inspection Package</label>
+              <select name="service_type" class="input">
+                <option>Gold 360° Thermal &amp; Health Checkup (₹4,999)</option>
+                <option>Essential Flat Checkup (₹2,999)</option>
+                <option>Pre-Purchase / Villa Thermal Audit (₹7,499)</option>
+                <option>Pre-Move-In Rental Handover Audit</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Your Name</label>
+                <input name="customer_name" required value="{{ user.name if user else '' }}" class="input" placeholder="Full name" />
+              </div>
+              <div>
+                <label class="field-label">Phone</label>
+                <input name="customer_phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Email (for PDF report)</label>
+                <input name="customer_email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">City</label>
+                <select name="city" class="input">
+                  <option>Bengaluru</option>
+                  <option>Mumbai</option>
+                  <option>Pune</option>
+                  <option>Hyderabad</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Property Address</label>
+              <input name="property_address" required class="input" placeholder="Flat no, tower, society, locality" />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">BHK</label>
+                <select name="bhk" class="input">
+                  <option>1 BHK</option>
+                  <option selected>2 BHK</option>
+                  <option>3 BHK</option>
+                  <option>4+ BHK / Villa</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Preferred Date</label>
+                <input name="preferred_date" type="date" required class="input" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Focus Concerns (Optional)</label>
+              <textarea name="notes" rows="2" class="input" placeholder="Bathroom dampness, builder handover check, electrical tripping..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Confirm Inspection Booking</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

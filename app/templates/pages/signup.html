@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:540px;">
+    <div class="card">
+      <div class="card-body" style="padding:32px;">
+        <span class="eyebrow">Get Started</span>
+        <h1 style="font-size:28px; margin-bottom:8px;">Create Your {{ brand_name }} Account</h1>
+        <p style="color:var(--text-muted); font-size:14px; margin-bottom:22px;">Join as a Tenant/Homeowner or Property Owner in seconds.</p>
+
+        <form action="/signup" method="post" style="display:grid; gap:14px;">
+          <div>
+            <label class="field-label">Account Type</label>
+            <select name="role" class="input">
+              <option value="customer">Homeowner / Tenant (Rent &amp; Book Services)</option>
+              <option value="owner">Property Owner (List &amp; Manage Flats)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Full Name</label>
+            <input name="name" required class="input" placeholder="e.g. Kavya Sharma" />
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div>
+              <label class="field-label">Email Address</label>
+              <input name="email" type="email" required class="input" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label class="field-label">Phone Number</label>
+              <input name="phone" required class="input" placeholder="+91 98..." />
+            </div>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div>
+              <label class="field-label">City</label>
+              <select name="city" class="input">
+                <option>Bengaluru</option>
+                <option>Mumbai</option>
+                <option>Pune</option>
+                <option>Hyderabad</option>
+                <option>Delhi NCR</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Password</label>
+              <input name="password" type="password" required minlength="5" class="input" placeholder="Min 5 characters" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account</button>
+        </form>
+
+        <p style="margin-top:18px; font-size:13.5px; color:var(--text-muted);">
+          Already registered? <a href="/login" style="color:var(--teal); font-weight:700;">Sign in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

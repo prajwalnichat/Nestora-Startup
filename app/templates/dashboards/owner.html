@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:26px 0;">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <span class="eyebrow" style="color:#5EEAD4;">Property Owner Portal</span>
+      <h1 style="color:#fff; font-size:26px; margin:0;">Welcome, {{ user.name }}</h1>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="/list-property" class="btn btn-primary btn-sm">+ Add New Property</a>
+      <a href="/property-inspection#book-inspection" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">Book Health Checkup</a>
+    </div>
+  </div>
+</section>
+
+<div class="container dash-shell">
+  <aside class="dash-sidebar">
+    <div class="dash-user">
+      <strong style="display:block; color:var(--navy);">{{ user.name }}</strong>
+      <small style="color:var(--text-light);">{{ user.email }} &bull; Owner</small>
+    </div>
+    <button class="dash-tab-btn active" data-dash-tab="overview">Overview <span>&rarr;</span></button>
+    <button class="dash-tab-btn" data-dash-tab="properties">My Properties <span>{{ my_properties|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="add-property">Add New Property <span>+</span></button>
+    <button class="dash-tab-btn" data-dash-tab="enquiries">Rental Enquiries <span>{{ enquiries|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="reports">Inspection Reports <span>{{ reports|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="maintenance">Maintenance Requests <span>{{ maintenance|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="interiors">Interior Design Projects <span>{{ interior_projects|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="waterproofing">Waterproofing Bookings <span>{{ waterproofing_bookings|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="tenants">Tenant Details &amp; Rent <span>{{ leases|length }}</span></button>
+    <button class="dash-tab-btn" data-dash-tab="payments">Payment &amp; Service History <span>{{ bookings|length }}</span></button>
+  </aside>
+
+  <div>
+    <!-- Overview -->
+    <div class="dash-panel active" data-dash-panel="overview">
+      <div class="grid-4" style="margin-bottom:22px;">
+        <div class="kpi-card"><span>My Properties</span><strong>{{ my_properties|length }}</strong></div>
+        <div class="kpi-card"><span>Active Monthly Rent</span><strong>₹{{ "{:,}".format(monthly_income) }}</strong></div>
+        <div class="kpi-card"><span>Rental Enquiries</span><strong>{{ enquiries|length }}</strong></div>
+        <div class="kpi-card"><span>Health Reports</span><strong>{{ reports|length }}</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-body">
+            <h3>Recent Rental Enquiries</h3>
+            {% for e in enquiries[:3] %}
+              <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong>{{ e.name }}</strong>
+                  <span class="badge badge-soft">{{ e.status }}</span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">{{ e.property_title }} &bull; {{ e.enquiry_type|title }} {{ e.visit_date }}</div>
+              </div>
+            {% else %}
+              <p style="color:var(--text-light); font-size:13.5px;">No rental enquiries yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h3>Latest Property Condition Updates</h3>
+            {% for m in maintenance[:3] %}
+              <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong>{{ m.title }}</strong>
+                  <span class="badge {% if m.status == 'Completed' %}badge-success{% else %}badge-warn{% endif %}">{{ m.status }}</span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">{{ m.property_title }} &bull; {{ m.update_note }}</div>
+              </div>
+            {% else %}
+              <p style="color:var(--text-light); font-size:13.5px;">No maintenance logs yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Properties -->
+    <div class="dash-panel" data-dash-panel="properties">
+      <h2 style="margin-bottom:14px;">My Properties</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Config &amp; Rent</th>
+              <th>Status</th>
+              <th>Views</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in my_properties %}
+            <tr>
+              <td><a href="/properties/{{ p.id }}" style="font-weight:700; color:var(--navy);">{{ p.title }}</a><br><small style="color:var(--text-light);">{{ p.locality }}, {{ p.city }}</small></td>
+              <td>{{ p.bhk }} BHK &bull; {{ p.furnishing }}<br><strong>₹{{ "{:,}".format(p.monthly_rent) }}/mo</strong></td>
+              <td><span class="badge {% if p.status == 'approved' %}badge-success{% elif p.status == 'rented' %}badge-navy{% else %}badge-warn{% endif %}">{{ p.status|title }}</span></td>
+              <td>{{ p.views_count }}</td>
+              <td>
+                <form action="/owner/properties/{{ p.id }}/toggle-status" method="post" style="display:flex; gap:6px;">
+                  {% if p.status == 'rented' %}
+                    <input type="hidden" name="new_status" value="approved" />
+                    <button type="submit" class="btn btn-outline btn-sm">Mark Vacant</button>
+                  {% else %}
+                    <input type="hidden" name="new_status" value="rented" />
+                    <button type="submit" class="btn btn-navy btn-sm">Mark Rented</button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">You haven't added any properties yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add New Property -->
+    <div class="dash-panel" data-dash-panel="add-property">
+      <div class="card">
+        <div class="card-body">
+          <h2 style="margin-bottom:14px;">Add New Property</h2>
+          <form action="/api/properties" method="post" enctype="multipart/form-data" style="display:grid; gap:12px;">
+            <div>
+              <label class="field-label">Listing Title</label>
+              <input name="title" required class="input" placeholder="e.g. Lakeview 2 BHK in Koramangala" />
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <div><label class="field-label">City</label><input name="city" value="Bengaluru" required class="input" /></div>
+              <div><label class="field-label">Locality</label><input name="locality" required class="input" placeholder="Indiranagar" /></div>
+              <div>
+                <label class="field-label">Type</label>
+                <select name="property_type" class="input"><option>Apartment</option><option>Villa</option><option>Studio</option><option>Penthouse</option></select>
+              </div>
+            </div>
+            <div><label class="field-label">Address</label><input name="address" required class="input" placeholder="Full address" /></div>
+            <div class="grid-4" style="gap:10px;">
+              <div><label class="field-label">BHK</label><select name="bhk" class="input"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
+              <div><label class="field-label">Furnishing</label><select name="furnishing" class="input"><option>Furnished</option><option>Semi-Furnished</option><option>Unfurnished</option></select></div>
+              <div><label class="field-label">Monthly Rent (₹)</label><input name="monthly_rent" type="number" required class="input" placeholder="45000" /></div>
+              <div><label class="field-label">Deposit (₹)</label><input name="security_deposit" type="number" required class="input" placeholder="150000" /></div>
+            </div>
+            <div><label class="field-label">Description</label><textarea name="description" rows="3" required class="input"></textarea></div>
+            <div><label class="field-label">Upload Photos</label><input name="photos" type="file" multiple accept="image/*" class="input" /></div>
+            <button type="submit" class="btn btn-primary">Publish Property</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rental Enquiries -->
+    <div class="dash-panel" data-dash-panel="enquiries">
+      <h2 style="margin-bottom:14px;">Rental Enquiries &amp; Scheduled Visits</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Applicant</th><th>Property</th><th>Visit / Message</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody>
+            {% for e in enquiries %}
+            <tr>
+              <td><strong>{{ e.name }}</strong><br><small>{{ e.phone }} &bull; {{ e.email }}</small></td>
+              <td>{{ e.property_title }}</td>
+              <td><span class="badge badge-soft">{{ e.enquiry_type|title }}</span> {{ e.visit_date }} {{ e.visit_time }}<br><small style="color:var(--text-muted);">{{ e.message }}</small></td>
+              <td><span class="badge badge-warn">{{ e.status }}</span></td>
+              <td>
+                <form action="/owner/enquiries/{{ e.id }}/status" method="post" style="display:flex; gap:6px;">
+                  <select name="status" class="input" style="padding:5px 8px; font-size:12px;">
+                    <option {% if e.status=='Scheduled' %}selected{% endif %}>Scheduled</option>
+                    <option {% if e.status=='Completed' %}selected{% endif %}>Completed</option>
+                    <option {% if e.status=='Closed' %}selected{% endif %}>Closed</option>
+                  </select>
+                  <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No enquiries yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inspection Reports -->
+    <div class="dash-panel" data-dash-panel="reports">
+      <h2 style="margin-bottom:14px;">Property Inspection Reports</h2>
+      <div class="grid-2">
+        {% for r in reports %}
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-soft">{{ r.report_code }}</span>
+              <span class="badge {% if r.overall_risk=='High' %}badge-danger{% elif r.overall_risk=='Medium' %}badge-warn{% else %}badge-success{% endif %}">{{ r.overall_risk }} Risk</span>
+            </div>
+            <h3 style="margin:10px 0 4px;">{{ r.property_title }}</h3>
+            <p style="font-size:13px; color:var(--text-muted);">Score: <strong>{{ r.condition_score }}/100</strong> &bull; Est. Repair: ₹{{ "{:,}".format(r.total_estimated_cost) }}</p>
+            <div style="display:flex; gap:8px;">
+              <a href="/reports/{{ r.id }}" class="btn btn-outline btn-sm">View Report</a>
+              <a href="/reports/{{ r.id }}/pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="card"><div class="card-body">No inspection reports linked yet. <a href="/property-inspection" style="color:var(--teal);">Book an inspection</a>.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Maintenance Requests -->
+    <div class="dash-panel" data-dash-panel="maintenance">
+      <div class="grid-2" style="gap:20px; align-items:start;">
+        <div class="card">
+          <div class="card-body">
+            <h3>Log New Maintenance Request</h3>
+            <form action="/owner/maintenance/create" method="post" style="display:grid; gap:10px;">
+              <div>
+                <label class="field-label">Select Property</label>
+                <select name="property_id" class="input">
+                  {% for p in my_properties %}
+                    <option value="{{ p.id }}">{{ p.title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div><label class="field-label">Work Title</label><input name="title" required class="input" placeholder="e.g. Geyser wiring & balcony painting" /></div>
+              <div class="grid-2" style="gap:10px;">
+                <div>
+                  <label class="field-label">Category</label>
+                  <select name="category" class="input"><option>Plumbing</option><option>Electrical</option><option>Cleaning &amp; HVAC</option><option>Painting</option><option>Waterproofing</option></select>
+                </div>
+                <div><label class="field-label">Budget Cap (₹)</label><input name="cost" type="number" value="2500" class="input" /></div>
+              </div>
+              <div><label class="field-label">Details / Tenant Coordination Notes</label><textarea name="update_note" rows="3" required class="input"></textarea></div>
+              <button type="submit" class="btn btn-primary">Dispatch Maintenance Crew</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h3>Maintenance History</h3>
+            {% for m in maintenance %}
+              <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong>{{ m.title }}</strong>
+                  <span class="badge {% if m.status == 'Completed' %}badge-success{% else %}badge-warn{% endif %}">{{ m.status }}</span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">{{ m.property_title }} &bull; ₹{{ "{:,}".format(m.cost) }} &bull; {{ m.updated_at }}</div>
+                <div style="font-size:12.5px; color:var(--text-light);">{{ m.update_note }}</div>
+              </div>
+            {% else %}
+              <p style="color:var(--text-light);">No maintenance updates yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interior Design Projects -->
+    <div class="dash-panel" data-dash-panel="interiors">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0;">Interior Design Projects</h2>
+        <a href="/interior-design#interior-quote" class="btn btn-primary btn-sm">+ New Interior Quote</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Service</th><th>Property</th><th>Budget</th><th>Assigned Studio</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in interior_projects %}
+            <tr>
+              <td><strong>{{ b.service_type }}</strong></td>
+              <td>{{ b.property_address }}</td>
+              <td>{{ b.estimated_budget }}</td>
+              <td>{{ b.assigned_pro }}</td>
+              <td><span class="badge badge-teal">{{ b.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No active interior design projects.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Waterproofing Bookings -->
+    <div class="dash-panel" data-dash-panel="waterproofing">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0;">Waterproofing Bookings</h2>
+        <a href="/waterproofing#waterproofing-quote" class="btn btn-primary btn-sm">+ Book Waterproofing</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Service</th><th>Property</th><th>Assigned Engineer</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in waterproofing_bookings %}
+            <tr>
+              <td><strong>{{ b.service_type }}</strong></td>
+              <td>{{ b.property_address }}</td>
+              <td>{{ b.assigned_pro }}</td>
+              <td><span class="badge badge-warn">{{ b.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No waterproofing bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tenant Details & Rental Status -->
+    <div class="dash-panel" data-dash-panel="tenants">
+      <h2 style="margin-bottom:14px;">Tenant Details &amp; Rent Tracking</h2>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table class="data-table">
+          <thead><tr><th>Property</th><th>Tenant</th><th>Lease Period</th><th>Monthly Rent</th><th>Rent Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for l in leases %}
+            <tr>
+              <td><strong>{{ l.property_title }}</strong><br><small>{{ l.locality }}</small></td>
+              <td><strong>{{ l.tenant_name }}</strong><br><small>{{ l.tenant_phone }} &bull; {{ l.tenant_email }}</small></td>
+              <td>{{ l.lease_start }} to {{ l.lease_end }}</td>
+              <td><strong>₹{{ "{:,}".format(l.monthly_rent) }}</strong><br><small>Last paid: {{ l.last_paid_date }}</small></td>
+              <td><span class="badge {% if l.rent_status=='Paid' %}badge-success{% else %}badge-danger{% endif %}">{{ l.rent_status }}</span></td>
+              <td>
+                <form action="/owner/leases/{{ l.id }}/toggle-rent" method="post">
+                  <button type="submit" class="btn btn-outline btn-sm">Toggle Paid/Due</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No active tenant leases recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h3>Assign Tenant / Record New Lease</h3>
+          <form action="/owner/leases/create" method="post" class="grid-3" style="gap:10px;">
+            <div>
+              <label class="field-label">Property</label>
+              <select name="property_id" class="input">
+                {% for p in my_properties %}
+                  <option value="{{ p.id }}">{{ p.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div><label class="field-label">Tenant Name</label><input name="tenant_name" required class="input" /></div>
+            <div><label class="field-label">Tenant Phone</label><input name="tenant_phone" required class="input" /></div>
+            <div><label class="field-label">Tenant Email</label><input name="tenant_email" type="email" required class="input" /></div>
+            <div><label class="field-label">Monthly Rent (₹)</label><input name="monthly_rent" type="number" required class="input" /></div>
+            <div><label class="field-label">Lease Start</label><input name="lease_start" type="date" required class="input" /></div>
+            <div><label class="field-label">Lease End</label><input name="lease_end" type="date" required class="input" /></div>
+            <div style="display:flex; align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Save Lease</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment & Service History -->
+    <div class="dash-panel" data-dash-panel="payments">
+      <h2 style="margin-bottom:14px;">Payment &amp; Service History</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Service</th><th>Date</th><th>Estimate / Fee</th><th>Payment</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><strong>{{ b.category }}</strong></td>
+              <td>{{ b.service_type }}</td>
+              <td>{{ b.created_at }}</td>
+              <td>{{ b.estimated_budget or 'On Quote' }}</td>
+              <td><span class="badge {% if b.payment_status=='Paid' %}badge-success{% else %}badge-warn{% endif %}">{{ b.payment_status }}</span></td>
+              <td><span class="badge badge-soft">{{ b.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No service history yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

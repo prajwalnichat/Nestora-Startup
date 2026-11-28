@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section style="background:var(--navy); color:#fff; padding:44px 0;">
+  <div class="container">
+    <span class="eyebrow" style="color:#5EEAD4;">Always Reachable</span>
+    <h1 style="color:#fff; font-size:32px; margin-bottom:8px;">Contact {{ brand_name }}</h1>
+    <p style="color:#CBD5E1; max-width:640px; margin:0;">Speak with our rental advisors, thermal inspection engineers, interior architects, or NRI property managers.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="gap:32px; align-items:start;">
+      <div style="display:grid; gap:18px;">
+        <div class="card">
+          <div class="card-body">
+            <h3>Direct Support Channels</h3>
+            <p style="font-size:14px; color:var(--text-muted);"><strong>Phone Helpline:</strong> <a href="tel:{{ support_phone }}" style="color:var(--teal);">{{ support_phone }}</a> (Mon–Sun, 8 AM – 9 PM)</p>
+            <p style="font-size:14px; color:var(--text-muted);"><strong>Email Support:</strong> <a href="mailto:{{ support_email }}" style="color:var(--teal);">{{ support_email }}</a></p>
+            <p style="font-size:14px; color:var(--text-muted);"><strong>Head Office:</strong> {{ office_address }}</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+              <a href="https://wa.me/{{ support_whatsapp }}" target="_blank" rel="noopener" class="btn btn-whatsapp">Chat on WhatsApp</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=12.9784,77.6408" target="_blank" rel="noopener" class="btn btn-outline">View Office on Google Maps</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h3>Regional Operations Hubs</h3>
+            <div class="grid-2" style="gap:12px; font-size:13.5px; color:var(--text-muted);">
+              <div><strong>Bengaluru HQ</strong><br>100 Feet Rd, Indiranagar</div>
+              <div><strong>Mumbai Hub</strong><br>Pali Hill, Bandra West</div>
+              <div><strong>Pune Hub</strong><br>Lane 7, Koregaon Park</div>
+              <div><strong>Hyderabad Hub</strong><br>Jubilee Hills Road No. 36</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <h3 style="margin-bottom:14px;">Send Us a Message / Request Quote</h3>
+          <form action="/api/contact" method="post" style="display:grid; gap:12px;">
+            <input type="hidden" name="redirect_to" value="/contact" />
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Full Name</label>
+                <input name="name" required value="{{ user.name if user else '' }}" class="input" placeholder="Your name" />
+              </div>
+              <div>
+                <label class="field-label">Phone Number</label>
+                <input name="phone" required value="{{ user.phone if user else '' }}" class="input" placeholder="+91 98..." />
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Email</label>
+                <input name="email" type="email" required value="{{ user.email if user else '' }}" class="input" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label">Service Interest</label>
+                <select name="service_interest" class="input">
+                  <option>Property Health Checkup</option>
+                  <option>Rent a Property</option>
+                  <option>List Property / Rental Management</option>
+                  <option>Interior Designing</option>
+                  <option>Waterproofing</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Subject</label>
+              <input name="subject" required class="input" placeholder="How can we help?" />
+            </div>
+            <div>
+              <label class="field-label">Message</label>
+              <textarea name="message" rows="4" required class="input" placeholder="Share flat size, city, or service timeline..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Submit Enquiry</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
